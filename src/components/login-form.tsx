@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
-import { ShieldCheck, ArrowRight, Loader2 } from "lucide-react";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { ShieldCheck, ArrowRight, Loader2, UserPlus } from "lucide-react";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { useAuth } from "@/firebase";
 
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,7 @@ export function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
+  const [isRegistering, setIsRegistering] = React.useState(false);
   const auth = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -49,17 +50,34 @@ export function LoginForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
-      toast({
-        title: "Access Granted",
-        description: "Welcome back to cargo portal.",
-      });
+      if (isRegistering) {
+        await createUserWithEmailAndPassword(auth, values.email, values.password);
+        toast({
+          title: "Account Created",
+          description: "Welcome to cargo portal! Your account has been successfully set up.",
+        });
+      } else {
+        await signInWithEmailAndPassword(auth, values.email, values.password);
+        toast({
+          title: "Access Granted",
+          description: "Welcome back to cargo portal.",
+        });
+      }
       router.push("/dashboard");
     } catch (error: any) {
+      let errorMessage = error.message;
+      
+      // Provide more helpful messages for common auth errors
+      if (error.code === 'auth/invalid-credential') {
+        errorMessage = "Invalid email or password. If you don't have an account, please click 'Sign Up' below.";
+      } else if (error.code === 'auth/email-already-in-use') {
+        errorMessage = "This email is already in use. Please sign in instead.";
+      }
+
       toast({
         variant: "destructive",
-        title: "Authentication Failed",
-        description: error.message || "Invalid credentials. Please check your email and password.",
+        title: isRegistering ? "Registration Failed" : "Authentication Failed",
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);
@@ -76,7 +94,9 @@ export function LoginForm() {
         </div>
         <CardTitle className="text-2xl font-bold tracking-tight text-foreground">cargo portal</CardTitle>
         <CardDescription className="text-muted-foreground">
-          Enter your credentials to access the logistics portal
+          {isRegistering 
+            ? "Create a new account to access the logistics portal" 
+            : "Enter your credentials to access the logistics portal"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -106,7 +126,9 @@ export function LoginForm() {
                 <FormItem>
                   <div className="flex items-center justify-between">
                     <FormLabel className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Password</FormLabel>
-                    <button type="button" className="text-xs text-accent hover:underline font-medium">Forgot Password?</button>
+                    {!isRegistering && (
+                      <button type="button" className="text-xs text-accent hover:underline font-medium">Forgot Password?</button>
+                    )}
                   </div>
                   <FormControl>
                     <Input 
@@ -129,8 +151,8 @@ export function LoginForm() {
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
               ) : (
                 <>
-                  Secure Login
-                  <ArrowRight className="w-4 h-4 ml-2" />
+                  {isRegistering ? "Create Account" : "Secure Login"}
+                  {isRegistering ? <UserPlus className="w-4 h-4 ml-2" /> : <ArrowRight className="w-4 h-4 ml-2" />}
                 </>
               )}
             </Button>
@@ -138,8 +160,16 @@ export function LoginForm() {
         </Form>
         <div className="mt-8 pt-6 border-t text-center">
           <p className="text-sm text-muted-foreground">
-            Don't have an account?{" "}
-            <button className="text-accent font-semibold hover:underline">Contact Administrator</button>
+            {isRegistering ? "Already have an account?" : "Don't have an account?"}{" "}
+            <button 
+              onClick={() => {
+                setIsRegistering(!isRegistering);
+                form.reset();
+              }}
+              className="text-accent font-semibold hover:underline"
+            >
+              {isRegistering ? "Sign In" : "Sign Up"}
+            </button>
           </p>
         </div>
       </CardContent>
