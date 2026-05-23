@@ -1,3 +1,4 @@
+
 import { DashboardContent } from "@/components/dashboard-content";
 import { 
   SidebarProvider, 
@@ -25,10 +26,14 @@ import {
   Map,
   CreditCard,
   Send,
-  ArrowDownLeft
+  ArrowDownLeft,
+  Search,
+  ChevronDown
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function DashboardPage() {
   return (
@@ -159,21 +164,34 @@ export default function DashboardPage() {
         <SidebarInset className="flex-1 overflow-auto">
           <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-white px-6 shadow-sm">
             <SidebarTrigger className="text-[#3b5998]" />
-            <div className="flex-1">
-              <h1 className="text-sm font-bold text-[#3b5998] uppercase tracking-widest">Cargo Management Portal</h1>
-            </div>
-            <div className="flex items-center gap-4">
-              <button className="relative p-2 rounded-full hover:bg-gray-100 transition-colors">
-                <Bell className="w-5 h-5 text-gray-500" />
-                <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-              </button>
-              <div className="h-8 w-8 rounded-full bg-[#3b5998] flex items-center justify-center text-white font-bold text-xs">
-                KU
+            <div className="flex-1 max-w-sm">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input placeholder="Search Order" className="pl-9 h-9 bg-[#f0f2f5] border-none" />
               </div>
+            </div>
+            <div className="flex items-center gap-6">
+              <div className="text-sm font-medium text-gray-600 hidden md:block">Language</div>
+              <div className="flex items-center gap-2 px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-bold border border-green-100">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                LIVE
+              </div>
+              <Link href="/" className="flex items-center gap-1 text-sm font-bold text-red-500 hover:text-red-600">
+                <LogOut className="w-4 h-4" />
+                <span>Logout</span>
+              </Link>
+              <Select defaultValue="khi-cantt">
+                <SelectTrigger className="w-32 h-8 text-[10px] font-bold uppercase bg-gray-50">
+                  <SelectValue placeholder="KHI-CANTT" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="khi-cantt">KHI-CANTT</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </header>
           
-          <main className="p-6 max-w-7xl mx-auto">
+          <main className="p-4 max-w-full">
             <DashboardContent />
           </main>
         </SidebarInset>
