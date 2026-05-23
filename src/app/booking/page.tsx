@@ -265,15 +265,17 @@ export default function BookingPage() {
                         <SelectTrigger className="text-xs h-9"><SelectValue placeholder="Select Customer" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="walk-in-customer">WALK IN CUSTOMER</SelectItem>
-                          <SelectItem value="c1">Corporate Client A</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="bg-orange-100 p-2 rounded"><Truck className="w-4 h-4 text-orange-500" /></div>
-                      <Select>
+                      <Select defaultValue="standard">
                         <SelectTrigger className="text-xs h-9"><SelectValue placeholder="Select Service Type" /></SelectTrigger>
-                        <SelectContent><SelectItem value="overnight">Overnight</SelectItem></SelectContent>
+                        <SelectContent>
+                          <SelectItem value="urgent">URGENT</SelectItem>
+                          <SelectItem value="standard">STANDARD</SelectItem>
+                        </SelectContent>
                       </Select>
                     </div>
                     <div className="flex items-center gap-2">
