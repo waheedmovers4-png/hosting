@@ -21,11 +21,9 @@ import {
   LayoutDashboard, 
   Eye, 
   Inbox, 
-  Users, 
   FileText, 
   Plus,
   LogOut,
-  Map,
   CreditCard,
   Send,
   ArrowDownLeft,
@@ -149,25 +147,9 @@ export default function DashboardPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/users" onClick={() => logAction("User Management")}>
-                        <Users className="w-5 h-5" />
-                        <span>User Management</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
                     <SidebarMenuButton onClick={() => logAction("Account Management")} className="text-white hover:bg-white/10">
                       <CreditCard className="w-5 h-5" />
                       <span>Account Management</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/city" onClick={() => logAction("City Management")}>
-                        <Map className="w-5 h-5" />
-                        <span>City Management</span>
-                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>

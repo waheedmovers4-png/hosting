@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -17,11 +18,8 @@ import {
 } from "@/components/ui/sidebar";
 import { 
   LayoutDashboard, 
-  Users, 
   Plus,
   LogOut,
-  Activity,
-  Map,
   PlusCircle,
   Eye,
   Trash2,
@@ -212,27 +210,6 @@ export default function UserManagementPage() {
                       <Link href="/booking" onClick={() => logAction("New Booking")}>
                         <Plus className="w-5 h-5" />
                         <span>New Booking</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md shadow-sm">
-                      <Users className="w-5 h-5" />
-                      <span>User Management</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/city" onClick={() => logAction("City Management")}>
-                        <Map className="w-5 h-5" />
-                        <span>City Management</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

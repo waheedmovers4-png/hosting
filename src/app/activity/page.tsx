@@ -18,28 +18,15 @@ import {
 } from "@/components/ui/sidebar";
 import { 
   LayoutDashboard, 
-  Users, 
   Plus,
   LogOut,
   Activity,
   Smartphone,
-  Laptop,
-  Clock,
-  User,
-  MousePointer2,
-  Globe,
-  Monitor,
-  Eye,
-  Inbox,
-  ArrowDownLeft,
-  Send,
-  CreditCard,
-  Map,
-  FileText
+  Laptop
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { useAuth, useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, orderBy, limit, addDoc, serverTimestamp } from "firebase/firestore";
@@ -69,8 +56,8 @@ export default function ActivityPage() {
     return query(collection(db, "userSessions"), orderBy("lastActive", "desc"));
   }, [db]);
 
-  const { data: activities, loading: loadingActivities } = useCollection(activityQuery);
-  const { data: sessions, loading: loadingSessions } = useCollection(sessionsQuery);
+  const { data: activities } = useCollection(activityQuery);
+  const { data: sessions } = useCollection(sessionsQuery);
 
   const logAction = async (actionName: string) => {
     if (!user) return;
@@ -116,8 +103,6 @@ export default function ActivityPage() {
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  <SidebarMenuItem><SidebarMenuButton asChild className="text-white hover:bg-white/10"><Link href="/users" onClick={() => logAction("Users")}><Users className="w-5 h-5" /><span>User Management</span></Link></SidebarMenuButton></SidebarMenuItem>
-                  <SidebarMenuItem><SidebarMenuButton asChild className="text-white hover:bg-white/10"><Link href="/city" onClick={() => logAction("City Management")}><Map className="w-5 h-5" /><span>City Management</span></Link></SidebarMenuButton></SidebarMenuItem>
                   <SidebarMenuItem><SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md"><Activity className="w-5 h-5" /><span>User Activity</span></SidebarMenuButton></SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>

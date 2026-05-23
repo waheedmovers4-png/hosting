@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -17,19 +18,11 @@ import {
 } from "@/components/ui/sidebar";
 import { 
   LayoutDashboard, 
-  Eye, 
-  Inbox, 
-  Users, 
   Plus,
   LogOut,
-  Map,
   Package,
   Printer,
-  Save,
-  Activity,
-  Send,
-  ArrowDownLeft,
-  FileText
+  Save
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -120,7 +113,6 @@ export default function BookingPage() {
         toast({ title: "Success", description: "Booking saved to database." });
         logAction("Save Booking", `Created Bilty for ${senderName}`);
         
-        // Reset form
         setSenderName("");
         setSenderPhone("");
         setSenderAddress("");
@@ -176,30 +168,6 @@ export default function BookingPage() {
                     <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md shadow-sm">
                       <Plus className="w-5 h-5" />
                       <span>New Booking</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/users" onClick={() => logAction("Users")}>
-                        <Users className="w-5 h-5" />
-                        <span>User Management</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/city" onClick={() => logAction("Cities")}>
-                        <Map className="w-5 h-5" />
-                        <span>City Management</span>
-                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
