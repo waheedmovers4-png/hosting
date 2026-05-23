@@ -149,9 +149,11 @@ export default function DashboardPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("User Management")} className="text-white hover:bg-white/10">
-                      <Users className="w-5 h-5" />
-                      <span>User Management</span>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/users" onClick={() => logAction("User Management")}>
+                        <Users className="w-5 h-5" />
+                        <span>User Management</span>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>

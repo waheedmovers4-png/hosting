@@ -39,6 +39,19 @@
         "addedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["name", "code"]
+    },
+    "SystemUser": {
+      "title": "System User",
+      "description": "Users who can access the portal.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "branch": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "role"]
     }
   },
   "auth": {
@@ -56,6 +69,10 @@
     "/cities/{cityId}": {
       "schema": "City",
       "description": "List of available cities for logistics."
+    },
+    "/systemUsers/{userId}": {
+      "schema": "SystemUser",
+      "description": "Registered system users."
     }
   }
 }
