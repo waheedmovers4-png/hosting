@@ -27,13 +27,20 @@ export function useCollection<T = DocumentData>(query: Query<T> | null) {
         }));
         setData(results as T[]);
         setLoading(false);
+        setError(null);
       },
-      async (serverError) => {
+      async (serverError: any) => {
+        // Log the actual server error to the hidden console for development
+        console.warn("Firestore Listener Error:", serverError);
+        
         const permissionError = new FirestorePermissionError({
-          path: (query as any)._query?.path?.toString() || 'unknown',
+          path: (query as any)._query?.path?.toString() || 'unknown collection',
           operation: 'list',
         });
+        
+        // Emit for the global listener to show the red alert
         errorEmitter.emit('permission-error', permissionError);
+        
         setError(permissionError);
         setLoading(false);
       }

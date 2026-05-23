@@ -61,23 +61,14 @@
       "properties": {
         "senderName": { "type": "string" },
         "senderPhone": { "type": "string" },
-        "senderAddress": { "type": "string" },
         "senderCnic": { "type": "string" },
         "receiverName": { "type": "string" },
         "receiverPhone": { "type": "string" },
-        "receiverAddress": { "type": "string" },
-        "receiverCnic": { "type": "string" },
-        "originBranch": { "type": "string" },
         "destination": { "type": "string" },
-        "serviceType": { "type": "string" },
-        "paymentType": { "type": "string" },
-        "customerType": { "type": "string" },
         "status": { "type": "string" },
-        "totalAmount": { "type": "number" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "createdBy": { "type": "string" }
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["senderName", "receiverName", "originBranch", "destination", "createdAt"]
+      "required": ["senderName", "receiverName", "destination"]
     }
   },
   "auth": {
@@ -86,23 +77,23 @@
   "firestore": {
     "/userActivity/{activityId}": {
       "schema": "UserActivity",
-      "description": "Global activity feed for tracking user interactions."
+      "description": "Global activity feed."
     },
     "/userSessions/{sessionId}": {
       "schema": "UserSession",
-      "description": "Active user sessions for device tracking and security."
+      "description": "Active user sessions."
     },
     "/cities/{cityId}": {
       "schema": "City",
-      "description": "List of available logistics cities and branches."
+      "description": "Logistics cities."
     },
     "/systemUsers/{userId}": {
       "schema": "SystemUser",
-      "description": "Registered system portal users and staff members."
+      "description": "Portal users and staff members."
     },
     "/bookings/{bookingId}": {
       "schema": "Booking",
-      "description": "Main cargo bookings and shipment records."
+      "description": "Cargo bookings."
     }
   }
 }
