@@ -117,11 +117,16 @@ export function LoginForm() {
       }
       router.push("/dashboard");
     } catch (error: any) {
-      let errorMessage = error.message;
+      console.error("Auth Error:", error);
+      let errorMessage = "An unexpected error occurred.";
       if (error.code === 'auth/invalid-credential') {
         errorMessage = "Invalid email or password.";
       } else if (error.code === 'auth/email-already-in-use') {
         errorMessage = "This email is already in use.";
+      } else if (error.code === 'auth/user-not-found') {
+        errorMessage = "No account found with this email.";
+      } else if (error.code === 'auth/wrong-password') {
+        errorMessage = "Incorrect password.";
       }
       toast({
         variant: "destructive",
