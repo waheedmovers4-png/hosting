@@ -36,9 +36,11 @@ import {
   Activity,
   Phone,
   CreditCard as IdCard,
-  Weight as WeightIcon,
-  Tag,
-  MessageSquare
+  Scale,
+  LayoutGrid,
+  Briefcase,
+  Box,
+  PlusCircle
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -179,7 +181,7 @@ export default function BookingPage() {
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton onClick={() => logAction("Account Management")} className="text-white hover:bg-white/10">
-                      <CreditCard className="w-5 h-5" />
+                      <IdCard className="w-5 h-5" />
                       <span>Account Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -389,66 +391,140 @@ export default function BookingPage() {
 
             <div className="xl:col-span-3">
               <Card className="border-none shadow-sm overflow-hidden h-full">
-                <CardHeader className="bg-[#3b5998] text-white py-2 px-4 flex flex-row items-center gap-2">
+                <CardHeader className="bg-[#0ea5e9] text-white py-2 px-4 flex flex-row items-center gap-2">
                   <Package className="w-4 h-4" />
                   <span className="text-sm font-bold">Item Details (0)</span>
                 </CardHeader>
-                <CardContent className="p-4 space-y-4">
-                  <div className="space-y-1">
-                    <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Product Type</Label>
+                <CardContent className="p-4 space-y-3">
+                  {/* Product Type */}
+                  <div className="flex items-center gap-2">
+                    <div className="bg-red-50 p-2 rounded">
+                      <Package className="w-4 h-4 text-red-500" />
+                    </div>
                     <Select defaultValue="gernal">
-                      <SelectTrigger className="text-xs h-9 bg-gray-50"><SelectValue placeholder="GERNAL" /></SelectTrigger>
-                      <SelectContent><SelectItem value="gernal">GERNAL</SelectItem></SelectContent>
+                      <SelectTrigger className="text-xs h-9 bg-gray-50 flex-1">
+                        <SelectValue placeholder="Select Product Type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="gernal">GERNAL</SelectItem>
+                      </SelectContent>
                     </Select>
                   </div>
-                  
+
+                  {/* Item Detail */}
                   <div className="space-y-1">
                     <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Item Detail</Label>
                     <div className="relative">
-                      <Package className="absolute left-3 top-2.5 h-4 w-4 text-red-400" />
-                      <Input placeholder="Enter details..." className="pl-9 text-xs h-9" />
+                      <Box className="absolute left-3 top-2.5 h-4 w-4 text-red-400" />
+                      <Input placeholder="Item Detail" className="pl-9 text-xs h-9" />
                     </div>
                   </div>
 
+                  {/* Instruction */}
+                  <div className="space-y-1">
+                    <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Instruction</Label>
+                    <div className="relative">
+                      <Briefcase className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
+                      <Input placeholder="Special Instruction" className="pl-9 text-xs h-9" />
+                    </div>
+                  </div>
+
+                  {/* Item Value */}
+                  <div className="space-y-1">
+                    <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Item Value</Label>
+                    <div className="relative">
+                      <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                      <Input placeholder="Item Value" className="pl-9 text-xs h-9" />
+                    </div>
+                  </div>
+
+                  {/* Dimensions */}
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="space-y-1">
+                      <Label className="text-[9px] font-semibold text-muted-foreground uppercase">Length (cm)</Label>
+                      <Input defaultValue="0" className="text-xs h-8 text-center" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[9px] font-semibold text-muted-foreground uppercase">Width (cm)</Label>
+                      <Input defaultValue="0" className="text-xs h-8 text-center" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[9px] font-semibold text-muted-foreground uppercase">Height (cm)</Label>
+                      <Input defaultValue="0" className="text-xs h-8 text-center" />
+                    </div>
+                  </div>
+
+                  {/* Weight & Pieces */}
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Weight</Label>
+                      <Label className="text-[9px] font-semibold text-muted-foreground uppercase">Weight (Kg)</Label>
                       <div className="relative">
-                        <WeightIcon className="absolute left-3 top-2.5 h-4 w-4 text-blue-400" />
-                        <Input placeholder="0.0 kg" className="pl-9 text-xs h-9" />
+                        <Scale className="absolute left-2.5 top-2 h-3.5 w-3.5 text-red-400" />
+                        <Input defaultValue="0" className="pl-8 text-xs h-8" />
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Amount</Label>
+                      <Label className="text-[9px] font-semibold text-muted-foreground uppercase">Pieces</Label>
                       <div className="relative">
-                        <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-green-500" />
-                        <Input placeholder="0.00" className="pl-9 text-xs h-9" />
+                        <LayoutGrid className="absolute left-2.5 top-2 h-3.5 w-3.5 text-red-500" />
+                        <Input defaultValue="0" className="pl-8 text-xs h-8" />
                       </div>
                     </div>
                   </div>
 
-                  <div className="space-y-1">
-                    <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Discount</Label>
-                    <div className="relative">
-                      <Tag className="absolute left-3 top-2.5 h-4 w-4 text-orange-400" />
-                      <Input placeholder="0.00" className="pl-9 text-xs h-9" />
+                  {/* Delivery Charges Label */}
+                  <div className="flex justify-between items-center text-[11px] font-bold text-gray-600 border-b pb-1">
+                    <span>Delivery Charges</span>
+                    <span>0</span>
+                  </div>
+
+                  {/* Add Item Button */}
+                  <Button className="w-full bg-[#34d399] hover:bg-[#10b981] h-8 text-white font-bold text-xs">
+                    <Plus className="w-4 h-4 mr-1" /> Add Item
+                  </Button>
+
+                  {/* Charges Table */}
+                  <div className="rounded-md overflow-hidden border border-[#0d9488]">
+                    <div className="bg-[#1f2937] text-white flex text-[10px] font-bold py-1 px-2 border-b border-[#0d9488]">
+                      <div className="flex-1">Item</div>
+                      <div className="w-20 text-right">Amount</div>
+                    </div>
+                    
+                    <div className="bg-[#0d9488] text-white text-[10px]">
+                      <div className="flex py-1 px-2 border-b border-teal-600/50">
+                        <div className="flex-1">Delivery Charges</div>
+                        <div className="w-20 text-right">0</div>
+                      </div>
+                      <div className="flex py-1 px-2 border-b border-teal-600/50">
+                        <div className="flex-1">Special Charges</div>
+                        <div className="w-20 text-right">0</div>
+                      </div>
+                      <div className="flex py-1 px-2 border-b border-teal-600/50">
+                        <div className="flex-1">Special Expense</div>
+                        <div className="w-20 text-right">0</div>
+                      </div>
+                      <div className="flex items-center py-1 px-2 border-b border-teal-600/50">
+                        <div className="flex-1">Discount</div>
+                        <Input defaultValue="0" className="w-20 h-5 text-[10px] text-right bg-white text-black p-1" />
+                      </div>
+                      <div className="flex items-center py-1 px-2 border-b border-teal-600/50">
+                        <div className="flex-1">Sale Tax (0.00)</div>
+                        <Input defaultValue="0" className="w-20 h-5 text-[10px] text-right bg-white text-black p-1" />
+                      </div>
+                    </div>
+                    
+                    <div className="bg-black text-white flex py-1.5 px-2 text-[11px] font-bold">
+                      <div className="flex-1 uppercase">Total Amount</div>
+                      <div className="w-20 text-right">0</div>
                     </div>
                   </div>
 
-                  <div className="space-y-1">
-                    <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Special Instructions</Label>
-                    <div className="relative">
-                      <MessageSquare className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-                      <Input placeholder="Any instructions..." className="pl-9 text-xs h-9" />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-2 pt-2">
-                    <Button onClick={handleSave} className="h-9 bg-[#6366f1] hover:bg-[#6366f1]/90 text-white font-bold text-xs">
-                      <Save className="w-4 h-4 mr-2" /> Save Booking
+                  <div className="flex gap-2 pt-1">
+                    <Button onClick={handleSave} className="flex-1 h-9 bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold text-xs uppercase">
+                      Save
                     </Button>
-                    <Button onClick={() => logAction("Print")} className="h-9 bg-[#0ea5e9] hover:bg-[#0ea5e9]/90 text-white font-bold text-xs">
-                      <Printer className="w-4 h-4 mr-2" /> Save & Print Bilty
+                    <Button onClick={() => logAction("Print")} className="flex-1 h-9 bg-[#38bdf8] hover:bg-[#0ea5e9] text-white font-bold text-xs uppercase">
+                      Save & Print
                     </Button>
                   </div>
                 </CardContent>
@@ -460,3 +536,4 @@ export default function BookingPage() {
     </SidebarProvider>
   );
 }
+
