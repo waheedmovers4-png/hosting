@@ -27,7 +27,10 @@ import {
   MapPin,
   Truck,
   ClipboardList,
-  Package
+  Package,
+  FileText,
+  Send,
+  Download
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -74,7 +77,7 @@ export default function ActivityPage() {
       device: `Desktop`,
       ip: ipAddress,
       timestamp: serverTimestamp(),
-    });
+    }).catch(() => {});
   };
 
   const handleSignOut = async () => {
@@ -130,6 +133,24 @@ export default function ActivityPage() {
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <FileText className="w-5 h-5" />
+                      <span>Assignment</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Send className="w-5 h-5" />
+                      <span>Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Download className="w-5 h-5" />
+                      <span>De-Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
                       <Truck className="w-5 h-5" />
                       <span>Dispatch</span>
                     </SidebarMenuButton>
@@ -175,7 +196,7 @@ export default function ActivityPage() {
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
                       <ClipboardList className="w-5 h-5" />
-                      <span>Reports</span>
+                      <span>Financial Reports</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>

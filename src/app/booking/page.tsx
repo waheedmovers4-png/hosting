@@ -31,7 +31,10 @@ import {
   PlusCircle,
   ClipboardList,
   Users,
-  Activity
+  Activity,
+  FileText,
+  Send,
+  Download
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -58,11 +61,11 @@ export default function BookingPage() {
 
   // Form State
   const [customerType, setCustomerType] = React.useState("walk-in");
-  const [serviceType, setServiceType] = React.useState("");
+  const [serviceType, setServiceType] = React.useState("STANDARD");
   const [paymentMethod, setPaymentMethod] = React.useState("CASH");
   const [bookingStatus, setBookingStatus] = React.useState("received at branch");
 
-  const [origin, setOrigin] = React.useState("");
+  const [origin, setOrigin] = React.useState("Karachi");
   const [originBranch, setOriginBranch] = React.useState("Khi Cantt");
   const [senderName, setSenderName] = React.useState("");
   const [senderCnic, setSenderCnic] = React.useState("");
@@ -71,7 +74,7 @@ export default function BookingPage() {
   const [senderAddress, setSenderAddress] = React.useState("");
 
   const [destination, setDestination] = React.useState("");
-  const [receiverBranch, setReceiverBranch] = React.useState("");
+  const [receiverBranch, setReceiverBranch] = React.useState("General");
   const [receiverName, setReceiverName] = React.useState("");
   const [receiverPhone, setReceiverPhone] = React.useState("");
   const [receiverCnic, setReceiverCnic] = React.useState("");
@@ -82,7 +85,7 @@ export default function BookingPage() {
   const [pickupCharges, setPickupCharges] = React.useState("50.00");
   const [builtyExpense, setBuiltyExpense] = React.useState("100.00");
 
-  const [productType, setProductType] = React.useState("");
+  const [productType, setProductType] = React.useState("General");
   const [itemDetail, setItemDetail] = React.useState("");
   const [specialInstruction, setSpecialInstruction] = React.useState("");
   const [itemValue, setItemValue] = React.useState("");
@@ -230,6 +233,24 @@ export default function BookingPage() {
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <FileText className="w-5 h-5" />
+                      <span>Assignment</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Send className="w-5 h-5" />
+                      <span>Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Download className="w-5 h-5" />
+                      <span>De-Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
                       <Truck className="w-5 h-5" />
                       <span>Dispatch</span>
                     </SidebarMenuButton>
@@ -264,6 +285,20 @@ export default function BookingPage() {
                         <Activity className="w-5 h-5" />
                         <span>User Activity</span>
                       </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Reports</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <ClipboardList className="w-5 h-5" />
+                      <span>Financial Reports</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>

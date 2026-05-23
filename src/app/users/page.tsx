@@ -32,7 +32,10 @@ import {
   Activity,
   Truck,
   ClipboardList,
-  Package
+  Package,
+  FileText,
+  Send,
+  Download
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -118,7 +121,6 @@ export default function UserManagementPage() {
         setIsAdding(false);
       })
       .catch(async (error) => {
-        console.error("Save User Error:", error);
         const permissionError = new FirestorePermissionError({
           path: usersRef.path,
           operation: 'create',
@@ -152,7 +154,6 @@ export default function UserManagementPage() {
         setSelectedUser(null);
       })
       .catch(async (error) => {
-        console.error("Update User Error:", error);
         const permissionError = new FirestorePermissionError({
           path: userRef.path,
           operation: 'update',
@@ -173,7 +174,6 @@ export default function UserManagementPage() {
         setSelectedUser(null);
       })
       .catch(async (error) => {
-        console.error("Delete User Error:", error);
         const permissionError = new FirestorePermissionError({
           path: userRef.path,
           operation: 'delete',
@@ -238,6 +238,24 @@ export default function UserManagementPage() {
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <FileText className="w-5 h-5" />
+                      <span>Assignment</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Send className="w-5 h-5" />
+                      <span>Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Download className="w-5 h-5" />
+                      <span>De-Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
                       <Truck className="w-5 h-5" />
                       <span>Dispatch</span>
                     </SidebarMenuButton>
@@ -270,6 +288,20 @@ export default function UserManagementPage() {
                         <Activity className="w-5 h-5" />
                         <span>User Activity</span>
                       </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Reports</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <ClipboardList className="w-5 h-5" />
+                      <span>Financial Reports</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>

@@ -27,7 +27,10 @@ import {
   Activity,
   Truck,
   ClipboardList,
-  Package
+  Package,
+  FileText,
+  Send,
+  Download
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -92,7 +95,6 @@ export default function CityManagementPage() {
         setIsAdding(false);
       })
       .catch(async (error) => {
-        console.error("Save City Error:", error);
         const err = new FirestorePermissionError({ path: citiesRef.path, operation: 'create', requestResourceData: cityData });
         errorEmitter.emit('permission-error', err);
         setIsAdding(false);
@@ -108,7 +110,6 @@ export default function CityManagementPage() {
         toast({ title: "Deleted", description: "City removed from database." });
       })
       .catch(async (error) => {
-        console.error("Delete City Error:", error);
         const err = new FirestorePermissionError({ path: docRef.path, operation: 'delete' });
         errorEmitter.emit('permission-error', err);
       });
@@ -127,7 +128,7 @@ export default function CityManagementPage() {
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" />
             </div>
-            <span className="font-bold text-xl uppercase tracking-wider">PORTAL ADMIN</span>
+            <span className="font-bold text-xl uppercase tracking-wider text-white">PORTAL ADMIN</span>
           </SidebarHeader>
           <SidebarContent className="px-2">
             <SidebarGroup>
@@ -166,6 +167,24 @@ export default function CityManagementPage() {
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <FileText className="w-5 h-5" />
+                      <span>Assignment</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Send className="w-5 h-5" />
+                      <span>Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Download className="w-5 h-5" />
+                      <span>De-Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
                       <Truck className="w-5 h-5" />
                       <span>Dispatch</span>
                     </SidebarMenuButton>
@@ -198,6 +217,20 @@ export default function CityManagementPage() {
                         <Activity className="w-5 h-5" />
                         <span>User Activity</span>
                       </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Reports</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <ClipboardList className="w-5 h-5" />
+                      <span>Financial Reports</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
