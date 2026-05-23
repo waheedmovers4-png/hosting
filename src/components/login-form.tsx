@@ -38,8 +38,14 @@ export function LoginForm() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isRegistering, setIsRegistering] = React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
   const auth = useAuth();
   const db = useFirestore();
+
+  // Prevent hydration mismatch
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -104,6 +110,12 @@ export function LoginForm() {
       setIsLoading(false);
     }
   }
+
+  if (!mounted) return (
+    <Card className="w-full max-w-md h-[400px] flex items-center justify-center border-none shadow-none">
+      <Loader2 className="w-8 h-8 animate-spin text-primary opacity-20" />
+    </Card>
+  );
 
   return (
     <Card className="w-full max-w-md login-card-shadow border-none animate-in-fade">
@@ -172,7 +184,7 @@ export function LoginForm() {
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
               ) : (
                 <>
-                  {isRegistering ? "HOME PAGE" : "Secure Login"}
+                  {isRegistering ? "Register Account" : "Secure Login"}
                   {isRegistering ? <UserPlus className="w-4 h-4 ml-2" /> : <ArrowRight className="w-4 h-4 ml-2" />}
                 </>
               )}
