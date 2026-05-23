@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -31,7 +30,7 @@ function StatusCard({ count, label, colorClass, icon, isLarge = false }: StatusC
           {icon}
         </div>
         <div>
-          <div className={`text-xl font-bold ${isLarge ? 'text-white' : 'text-blue-500'}`}>{count}</div>
+          <div className={`text-xl font-bold ${isLarge ? 'text-white' : 'text-blue-600'}`}>{count}</div>
           <div className={`text-[10px] font-medium uppercase tracking-tight ${isLarge ? 'text-white/90' : 'text-muted-foreground'}`}>{label}</div>
         </div>
       </CardContent>
@@ -52,22 +51,22 @@ export function DashboardContent() {
     { count: bookings?.filter(b => b.status === "NEW BOOKED").length || 0, label: "New Booked", color: "bg-blue-100 text-blue-500", icon: <RefreshCw className="w-4 h-4" /> },
     { count: 0, label: "Pick up in progress", color: "bg-blue-100 text-blue-500", icon: <RefreshCw className="w-4 h-4" /> },
     { count: 0, label: "Picked up", color: "bg-green-100 text-green-500", icon: <RefreshCw className="w-4 h-4" /> },
-    { count: 0, label: "Parcel Received at office", color: "bg-sky-100 text-sky-500", icon: <RefreshCw className="w-4 h-4" /> },
+    { count: 0, label: "Parcel Received", color: "bg-sky-100 text-sky-500", icon: <RefreshCw className="w-4 h-4" /> },
     
     { count: 0, label: "In Transit", color: "bg-teal-100 text-teal-500", icon: <RefreshCw className="w-4 h-4" /> },
-    { count: 0, label: "Arrived at Destination", color: "bg-teal-100 text-teal-500", icon: <RefreshCw className="w-4 h-4" /> },
+    { count: 0, label: "Arrived at Dest", color: "bg-teal-100 text-teal-500", icon: <RefreshCw className="w-4 h-4" /> },
     { count: 0, label: "Out for Delivery", color: "bg-purple-100 text-purple-500", icon: <RefreshCw className="w-4 h-4" /> },
     { count: delivered?.length || 0, label: "Delivered", color: "bg-green-100 text-green-500", icon: <RefreshCw className="w-4 h-4" /> },
     
     { count: 0, label: "Refused By Consignee", color: "bg-red-100 text-red-500", icon: <RefreshCw className="w-4 h-4" /> },
-    { count: 0, label: "Consignee Not Responding", color: "bg-rose-100 text-rose-800", icon: <RefreshCw className="w-4 h-4" /> },
+    { count: 0, label: "Not Responding", color: "bg-rose-100 text-rose-800", icon: <RefreshCw className="w-4 h-4" /> },
     { count: 0, label: "Shipper Advice", color: "bg-amber-100 text-amber-700", icon: <RefreshCw className="w-4 h-4" /> },
     { count: 0, label: "Re-attempt", color: "bg-amber-100 text-amber-700", icon: <RefreshCw className="w-4 h-4" /> },
     
-    { count: 0, label: "Return Received At Origin", color: "bg-purple-100 text-purple-700", icon: <RefreshCw className="w-4 h-4" /> },
-    { count: 0, label: "Returned to origin city", color: "bg-purple-100 text-purple-700", icon: <RefreshCw className="w-4 h-4" /> },
+    { count: 0, label: "Return Received", color: "bg-purple-100 text-purple-700", icon: <RefreshCw className="w-4 h-4" /> },
+    { count: 0, label: "Returned to origin", color: "bg-purple-100 text-purple-700", icon: <RefreshCw className="w-4 h-4" /> },
     { count: 0, label: "Delivery Unsuccessful", color: "bg-purple-100 text-purple-700", icon: <RefreshCw className="w-4 h-4" /> },
-    { count: 0, label: "Parcel Return to office", color: "bg-purple-100 text-purple-700", icon: <RefreshCw className="w-4 h-4" /> },
+    { count: 0, label: "Return to office", color: "bg-purple-100 text-purple-700", icon: <RefreshCw className="w-4 h-4" /> },
   ];
 
   const summaryStats = [
@@ -81,10 +80,10 @@ export function DashboardContent() {
     <div className="space-y-4 animate-in-fade">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-700">Dashboard <span className="text-xs font-normal text-muted-foreground ml-1">Live from Firestore...</span></h2>
+          <h2 className="text-xl font-bold text-gray-700 tracking-tight uppercase">Database Dashboard <span className="text-[10px] font-bold text-green-600 ml-2 border border-green-200 bg-green-50 px-2 py-0.5 rounded-full tracking-widest">LIVE SYNC</span></h2>
         </div>
-        <Button variant="outline" className="bg-[#3b5998] text-white hover:bg-[#3b5998]/90 h-9 border-none">
-          <MessageSquare className="w-4 h-4 mr-2" /> Activity Log
+        <Button variant="outline" className="bg-[#3b5998] text-white hover:bg-[#3b5998]/90 h-9 border-none font-bold text-[10px] uppercase tracking-widest">
+          <MessageSquare className="w-4 h-4 mr-2" /> Activity Feed
         </Button>
       </div>
 

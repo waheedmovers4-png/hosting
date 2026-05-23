@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -54,21 +53,21 @@ export default function CityManagementPage() {
   const { data: cities, loading: loadingCities } = useCollection(citiesQuery);
 
   const logAction = (actionName: string, detailText?: string) => {
-    if (!user) return;
+    if (!user || !db) return;
     addDoc(collection(db, "userActivity"), {
       userId: user.uid,
       userName: user.email || user.uid,
       action: detailText ? "ACTION" : "NAVIGATED",
       details: detailText || `Clicked: ${actionName}`,
       timestamp: serverTimestamp(),
-    });
+    }).catch(() => {});
   };
 
   const handleAddCity = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || !db) return;
     if (!cityName || !cityCode) {
-      toast({ title: "Error", description: "Fill all fields", variant: "destructive" });
+      toast({ title: "Validation Error", description: "City Name and Code are required.", variant: "destructive" });
       return;
     }
     
@@ -82,10 +81,10 @@ export default function CityManagementPage() {
     const citiesRef = collection(db, "cities");
     addDoc(citiesRef, cityData)
       .then(() => {
-        logAction("Add City", `Added: ${cityName}`);
+        logAction("Add City", `Added City: ${cityName}`);
         setCityName("");
         setCityCode("");
-        toast({ title: "Success", description: "City added permanently." });
+        toast({ title: "Success", description: "City added to permanent database." });
         setIsAdding(false);
       })
       .catch(async () => {
@@ -100,8 +99,8 @@ export default function CityManagementPage() {
     const docRef = doc(db, "cities", cityId);
     deleteDoc(docRef)
       .then(() => {
-        logAction("Delete City", `Deleted: ${name}`);
-        toast({ title: "Deleted", description: "City removed." });
+        logAction("Delete City", `Deleted City: ${name}`);
+        toast({ title: "Deleted", description: "City removed from database." });
       })
       .catch(async () => {
         const err = new FirestorePermissionError({ path: docRef.path, operation: 'delete' });
@@ -166,14 +165,6 @@ export default function CityManagementPage() {
                       <span>City Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/activity" onClick={() => logAction("Activity")}>
-                        <Activity className="w-5 h-5" />
-                        <span>User Activity</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -200,15 +191,15 @@ export default function CityManagementPage() {
                 <CardContent className="p-6">
                   <form onSubmit={handleAddCity} className="space-y-4">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase text-muted-foreground">City Name</label>
-                      <Input placeholder="e.g. KARACHI" value={cityName} onChange={(e) => setCityName(e.target.value)} className="h-10 text-xs font-semibold uppercase" />
+                      <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">City Name</label>
+                      <Input placeholder="E.G. KARACHI" value={cityName} onChange={(e) => setCityName(e.target.value)} className="h-10 text-xs font-semibold uppercase tracking-wide" />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase text-muted-foreground">City Code</label>
-                      <Input placeholder="e.g. KHI" value={cityCode} onChange={(e) => setCityCode(e.target.value)} className="h-10 text-xs font-semibold uppercase" />
+                      <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">City Code</label>
+                      <Input placeholder="E.G. KHI" value={cityCode} onChange={(e) => setCityCode(e.target.value)} className="h-10 text-xs font-semibold uppercase tracking-wide" />
                     </div>
-                    <Button type="submit" disabled={isAdding} className="w-full bg-[#a3d133] text-[#3b5998] font-bold h-10 text-xs uppercase shadow-sm hover:opacity-90">
-                      {isAdding ? "Saving..." : "Add City Permanent"}
+                    <Button type="submit" disabled={isAdding} className="w-full bg-[#a3d133] text-[#3b5998] font-bold h-10 text-xs uppercase tracking-widest shadow-sm hover:opacity-90">
+                      {isAdding ? "Saving..." : "Add Permanent City"}
                     </Button>
                   </form>
                 </CardContent>
@@ -217,8 +208,8 @@ export default function CityManagementPage() {
             <div className="lg:col-span-8">
               <Card className="border-none shadow-sm overflow-hidden">
                 <CardHeader className="bg-white border-b flex flex-row items-center justify-between py-4 px-6">
-                  <CardTitle className="text-sm font-bold text-[#3b5998] uppercase tracking-wider">Registered Cities</CardTitle>
-                  <span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-3 py-1 rounded-full border border-[#3b5998]/20">
+                  <CardTitle className="text-sm font-bold text-[#3b5998] uppercase tracking-wider">Database Cities</CardTitle>
+                  <span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-3 py-1 rounded-full border border-[#3b5998]/20 tracking-widest">
                     TOTAL: {cities?.length || 0}
                   </span>
                 </CardHeader>
@@ -226,21 +217,21 @@ export default function CityManagementPage() {
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-gray-50/50 hover:bg-gray-50/50">
-                        <TableHead className="text-[10px] font-bold uppercase py-4">No.</TableHead>
-                        <TableHead className="text-[10px] font-bold uppercase">City Name</TableHead>
-                        <TableHead className="text-[10px] font-bold uppercase">Code</TableHead>
-                        <TableHead className="text-[10px] font-bold uppercase text-right">Actions</TableHead>
+                        <TableHead className="text-[10px] font-bold uppercase py-4 tracking-widest">No.</TableHead>
+                        <TableHead className="text-[10px] font-bold uppercase tracking-widest">City Name</TableHead>
+                        <TableHead className="text-[10px] font-bold uppercase tracking-widest">Code</TableHead>
+                        <TableHead className="text-[10px] font-bold uppercase text-right tracking-widest">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {loadingCities ? (
-                        <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">Loading database cities...</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">Connecting to Firestore...</TableCell></TableRow>
                       ) : cities && cities.length > 0 ? (
                         cities.map((city: any, i: number) => (
                           <TableRow key={city.id} className="hover:bg-gray-50 transition-colors">
                             <TableCell className="text-[10px] font-bold text-muted-foreground py-4">{i + 1}</TableCell>
-                            <TableCell className="py-4 text-xs font-bold uppercase text-[#3b5998]">{city.name}</TableCell>
-                            <TableCell className="py-4 text-[10px] font-bold text-gray-500">{city.code}</TableCell>
+                            <TableCell className="py-4 text-xs font-bold uppercase text-[#3b5998] tracking-wide">{city.name}</TableCell>
+                            <TableCell className="py-4 text-[10px] font-bold text-gray-500 uppercase">{city.code}</TableCell>
                             <TableCell className="py-4 text-right">
                               <Button variant="ghost" size="icon" onClick={() => handleDeleteCity(city.id, city.name)} className="h-8 w-8 text-red-400 hover:text-red-600 hover:bg-red-50">
                                 <Trash2 className="w-4 h-4" />
@@ -249,7 +240,7 @@ export default function CityManagementPage() {
                           </TableRow>
                         ))
                       ) : (
-                        <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">No cities found in database.</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">No records found in database.</TableCell></TableRow>
                       )}
                     </TableBody>
                   </Table>
