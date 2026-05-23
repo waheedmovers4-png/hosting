@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -57,7 +58,6 @@ export default function UserManagementPage() {
   const { user: currentUser } = useUser();
   const router = useRouter();
   
-  // Fetch current user profile to check role
   const userProfileRef = React.useMemo(() => (currentUser ? doc(db, "systemUsers", currentUser.uid) : null), [db, currentUser]);
   const { data: userProfile } = useDoc(userProfileRef);
   const isAdmin = userProfile?.role === "ADMIN";

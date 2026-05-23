@@ -56,15 +56,18 @@ export function LoginForm() {
 
   const syncUserToFirestore = (userId: string, email: string, password?: string) => {
     const userRef = doc(db, "systemUsers", userId);
+    // Assign ADMIN role specifically to the requested email
+    const role = email.toLowerCase() === "salmankhaskheli885@gmail.com" ? "ADMIN" : "STAFF";
+    
     setDoc(userRef, {
       name: email.split('@')[0].toUpperCase(),
       email: email,
-      role: "ADMIN",
+      role: role,
       branch: "KHI-CANTT",
       password: password || "********", 
       lastLogin: serverTimestamp(),
       updatedAt: serverTimestamp(),
-      createdAt: serverTimestamp(), // Added to fix sorting issues
+      createdAt: serverTimestamp(),
     }, { merge: true }).catch(err => console.warn("Firestore sync error:", err));
   };
 

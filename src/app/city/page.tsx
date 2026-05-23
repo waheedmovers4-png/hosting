@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -51,7 +52,6 @@ export default function CityManagementPage() {
   const { user } = useUser();
   const router = useRouter();
 
-  // Fetch current user profile to check role
   const userProfileRef = React.useMemo(() => (user ? doc(db, "systemUsers", user.uid) : null), [db, user]);
   const { data: userProfile } = useDoc(userProfileRef);
   const isAdmin = userProfile?.role === "ADMIN";

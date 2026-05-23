@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -53,7 +54,6 @@ export default function BookingPage() {
   const auth = useAuth();
   const router = useRouter();
 
-  // Fetch current user profile to check role
   const userProfileRef = React.useMemo(() => (user ? doc(db, "systemUsers", user.uid) : null), [db, user]);
   const { data: userProfile } = useDoc(userProfileRef);
   const isAdmin = userProfile?.role === "ADMIN";
@@ -64,7 +64,7 @@ export default function BookingPage() {
     return user.email.split('@')[0].toUpperCase();
   }, [user, userProfile]);
 
-  // Form State
+  // Form States
   const [customerType, setCustomerType] = React.useState("walk-in");
   const [serviceType, setServiceType] = React.useState("STANDARD");
   const [paymentMethod, setPaymentMethod] = React.useState("CASH");
@@ -333,7 +333,6 @@ export default function BookingPage() {
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
                     <Truck className="w-4 h-4" /> Customer
                   </div>
-                  <Button variant="ghost" size="icon" className="h-6 w-6 text-white hover:bg-white/10"><Maximize2 className="w-3 h-3" /></Button>
                 </CardHeader>
                 <CardContent className="p-4 space-y-4">
                   <div className="space-y-1">
@@ -364,18 +363,6 @@ export default function BookingPage() {
                   <div className="flex items-center justify-between gap-4">
                     <Label className="text-[10px] font-bold text-muted-foreground uppercase flex-1 leading-tight">PICKUP CHARGES</Label>
                     <Input value={pickupCharges} onChange={(e) => setPickupCharges(e.target.value)} className="w-24 h-8 text-right text-xs" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="border-none shadow-sm overflow-hidden rounded-md">
-                <CardHeader className="bg-[#5a7a5a] text-white py-2 px-4">
-                  <div className="text-xs font-bold uppercase tracking-wider">$ Expenses</div>
-                </CardHeader>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <Label className="text-[10px] font-bold text-muted-foreground uppercase flex-1 leading-tight">Builty Expense</Label>
-                    <Input value={builtyExpense} onChange={(e) => setBuiltyExpense(e.target.value)} className="w-24 h-8 text-right text-xs" />
                   </div>
                 </CardContent>
               </Card>
