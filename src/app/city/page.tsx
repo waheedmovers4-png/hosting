@@ -10,7 +10,7 @@ import {
   SidebarMenu, 
   SidebarMenuItem, 
   SidebarMenuButton,
-  SidebarInset,
+  SidebarInset, 
   SidebarTrigger,
   SidebarGroup,
   SidebarGroupLabel,
@@ -164,24 +164,22 @@ export default function CityManagementPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuItem>
-                      <SidebarMenuButton onClick={() => logAction("Manifest")} className="text-white hover:bg-white/10">
-                        <Inbox className="w-5 h-5" />
-                        <span>Manifest</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                      <SidebarMenuButton onClick={() => logAction("De-Manifest")} className="text-white hover:bg-white/10">
-                        <ArrowDownLeft className="w-5 h-5" />
-                        <span>De-Manifest</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                      <SidebarMenuButton onClick={() => logAction("Dispatch")} className="text-white hover:bg-white/10">
-                        <Send className="w-5 h-5" />
-                        <span>Dispatch</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => logAction("Manifest")} className="text-white hover:bg-white/10">
+                      <Inbox className="w-5 h-5" />
+                      <span>Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => logAction("De-Manifest")} className="text-white hover:bg-white/10">
+                      <ArrowDownLeft className="w-5 h-5" />
+                      <span>De-Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => logAction("Dispatch")} className="text-white hover:bg-white/10">
+                      <Send className="w-5 h-5" />
+                      <span>Dispatch</span>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -197,12 +195,6 @@ export default function CityManagementPage() {
                         <Users className="w-5 h-5" />
                         <span>User Management</span>
                       </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Account Management")} className="text-white hover:bg-white/10">
-                      <CreditCard className="w-5 h-5" />
-                      <span>Account Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
