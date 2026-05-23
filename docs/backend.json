@@ -50,7 +50,8 @@
         "role": { "type": "string" },
         "branch": { "type": "string" },
         "password": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastLogin": { "type": "string", "format": "date-time" }
       },
       "required": ["name", "email", "role"]
     },
@@ -60,13 +61,11 @@
       "type": "object",
       "properties": {
         "senderName": { "type": "string" },
-        "senderPhone": { "type": "string" },
-        "senderCnic": { "type": "string" },
         "receiverName": { "type": "string" },
-        "receiverPhone": { "type": "string" },
         "destination": { "type": "string" },
         "status": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "totalAmount": { "type": "number" }
       },
       "required": ["senderName", "receiverName", "destination"]
     }

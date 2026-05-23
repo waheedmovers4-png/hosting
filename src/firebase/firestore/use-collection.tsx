@@ -30,7 +30,7 @@ export function useCollection<T = DocumentData>(query: Query<T> | null) {
         setError(null);
       },
       async (serverError: any) => {
-        // Log the actual server error to the hidden console for development
+        // Log the actual server error for debugging
         console.warn("Firestore Listener Error:", serverError);
         
         const permissionError = new FirestorePermissionError({
@@ -38,7 +38,7 @@ export function useCollection<T = DocumentData>(query: Query<T> | null) {
           operation: 'list',
         });
         
-        // Emit for the global listener to show the red alert
+        // Emit for the global listener
         errorEmitter.emit('permission-error', permissionError);
         
         setError(permissionError);

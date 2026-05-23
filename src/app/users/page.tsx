@@ -93,7 +93,7 @@ export default function UserManagementPage() {
     e.preventDefault();
     if (!currentUser || !db) return;
     if (!name || !email || !branch || !password) {
-      toast({ title: "Validation Error", description: "All fields including password are required.", variant: "destructive" });
+      toast({ title: "Validation Error", description: "All fields are required.", variant: "destructive" });
       return;
     }
     
@@ -114,10 +114,11 @@ export default function UserManagementPage() {
         setName("");
         setEmail("");
         setPassword("");
-        toast({ title: "Success", description: "User registered permanently in database." });
+        toast({ title: "Success", description: "User registered in database." });
         setIsAdding(false);
       })
-      .catch(async () => {
+      .catch(async (error) => {
+        console.error("Save User Error:", error);
         const permissionError = new FirestorePermissionError({
           path: usersRef.path,
           operation: 'create',
@@ -146,11 +147,12 @@ export default function UserManagementPage() {
     updateDoc(userRef, updateData)
       .then(() => {
         logAction("Update User", `Updated Profile: ${selectedUser.name}`);
-        toast({ title: "Updated", description: "Staff profile updated successfully." });
+        toast({ title: "Updated", description: "Profile updated successfully." });
         setIsEditing(false);
         setSelectedUser(null);
       })
-      .catch(async () => {
+      .catch(async (error) => {
+        console.error("Update User Error:", error);
         const permissionError = new FirestorePermissionError({
           path: userRef.path,
           operation: 'update',
@@ -166,11 +168,12 @@ export default function UserManagementPage() {
     deleteDoc(userRef)
       .then(() => {
         logAction("Delete User", `Deleted User: ${userName}`);
-        toast({ title: "Deleted", description: "Staff member removed from database." });
+        toast({ title: "Deleted", description: "User removed from database." });
         setIsEditing(false);
         setSelectedUser(null);
       })
-      .catch(async () => {
+      .catch(async (error) => {
+        console.error("Delete User Error:", error);
         const permissionError = new FirestorePermissionError({
           path: userRef.path,
           operation: 'delete',
@@ -272,20 +275,6 @@ export default function UserManagementPage() {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Reports</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
-                      <ClipboardList className="w-5 h-5" />
-                      <span>Reports</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
           </SidebarContent>
           <div className="mt-auto p-4 border-t border-white/10">
             <button onClick={handleSignOut} className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/10">
@@ -299,7 +288,7 @@ export default function UserManagementPage() {
           <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-white px-6 shadow-sm">
             <SidebarTrigger className="text-[#3b5998]" />
             <h1 className="text-sm font-bold text-[#3b5998] uppercase tracking-widest">
-              {isEditing ? "Edit Profile Mode" : "User Management System"}
+              User Management System
             </h1>
           </header>
           
@@ -307,20 +296,20 @@ export default function UserManagementPage() {
             {isEditing && selectedUser ? (
               <div className="max-w-2xl mx-auto space-y-6">
                 <Button variant="ghost" onClick={() => setIsEditing(false)} className="text-[#3b5998] font-bold text-xs uppercase tracking-widest hover:bg-gray-100">
-                  <ArrowLeft className="w-4 h-4 mr-2" /> Back to Dashboard
+                  <ArrowLeft className="w-4 h-4 mr-2" /> Back
                 </Button>
                 <Card className="border-none shadow-md overflow-hidden">
                   <CardHeader className="bg-[#3b5998] text-white py-4 px-6">
-                    <CardTitle className="text-lg font-bold uppercase tracking-widest">Staff Information</CardTitle>
+                    <CardTitle className="text-lg font-bold uppercase tracking-widest">Edit Staff</CardTitle>
                   </CardHeader>
                   <CardContent className="p-8 space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
                         <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Full Name</label>
-                        <Input value={selectedUser.name} onChange={(e) => setSelectedUser({...selectedUser, name: e.target.value})} className="h-11 text-xs font-semibold uppercase tracking-wide" />
+                        <Input value={selectedUser.name} onChange={(e) => setSelectedUser({...selectedUser, name: e.target.value})} className="h-11 text-xs font-semibold uppercase" />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Access Role</label>
+                        <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Role</label>
                         <Select value={selectedUser.role} onValueChange={(val) => setSelectedUser({...selectedUser, role: val})}>
                           <SelectTrigger className="h-11 text-xs font-semibold"><SelectValue /></SelectTrigger>
                           <SelectContent><SelectItem value="ADMIN">ADMIN</SelectItem><SelectItem value="STAFF">STAFF</SelectItem><SelectItem value="RIDER">RIDER</SelectItem></SelectContent>
@@ -329,7 +318,7 @@ export default function UserManagementPage() {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Assigned Branch</label>
+                        <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Branch</label>
                         <Select value={selectedUser.branch} onValueChange={(val) => setSelectedUser({...selectedUser, branch: val})}>
                           <SelectTrigger className="h-11 text-xs font-semibold"><SelectValue /></SelectTrigger>
                           <SelectContent>
@@ -340,13 +329,13 @@ export default function UserManagementPage() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">System Password</label>
+                        <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Password</label>
                         <Input type="text" value={selectedUser.password || ""} onChange={(e) => setSelectedUser({...selectedUser, password: e.target.value})} className="h-11 text-xs font-semibold" />
                       </div>
                     </div>
-                    <div className="flex gap-4 pt-6 border-t mt-4">
-                      <Button onClick={handleUpdateUser} className="flex-1 bg-[#3b5998] text-white font-bold h-12 uppercase tracking-widest hover:bg-[#3b5998]/90 transition-colors"><Save className="w-4 h-4 mr-2" /> Update Database</Button>
-                      <Button variant="destructive" onClick={() => handleDeleteUser(selectedUser.id, selectedUser.name)} className="flex-1 font-bold h-12 uppercase tracking-widest"><Trash2 className="w-4 h-4 mr-2" /> Delete Permanent</Button>
+                    <div className="flex gap-4 pt-6">
+                      <Button onClick={handleUpdateUser} className="flex-1 bg-[#3b5998] text-white font-bold h-12 uppercase tracking-widest hover:bg-[#3b5998]/90"><Save className="w-4 h-4 mr-2" /> Update</Button>
+                      <Button variant="destructive" onClick={() => handleDeleteUser(selectedUser.id, selectedUser.name)} className="flex-1 font-bold h-12 uppercase tracking-widest"><Trash2 className="w-4 h-4 mr-2" /> Delete</Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -360,9 +349,9 @@ export default function UserManagementPage() {
                     </CardHeader>
                     <CardContent className="p-6">
                       <form onSubmit={handleAddUser} className="space-y-4">
-                        <div className="space-y-2"><label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Staff Name</label><Input placeholder="FULL NAME" value={name} onChange={(e) => setName(e.target.value)} className="h-10 text-xs font-semibold uppercase tracking-wide" /></div>
-                        <div className="space-y-2"><label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Staff Email</label><Input type="email" placeholder="STAFF@CARGO.COM" value={email} onChange={(e) => setEmail(e.target.value)} className="h-10 text-xs font-semibold" /></div>
-                        <div className="space-y-2"><label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Access Password</label><Input type="text" placeholder="SET PASSWORD" value={password} onChange={(e) => setPassword(e.target.value)} className="h-10 text-xs font-semibold" /></div>
+                        <div className="space-y-2"><label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Staff Name</label><Input placeholder="FULL NAME" value={name} onChange={(e) => setName(e.target.value)} className="h-10 text-xs font-semibold uppercase" /></div>
+                        <div className="space-y-2"><label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Email</label><Input type="email" placeholder="EMAIL" value={email} onChange={(e) => setEmail(e.target.value)} className="h-10 text-xs font-semibold" /></div>
+                        <div className="space-y-2"><label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Password</label><Input type="text" placeholder="PASSWORD" value={password} onChange={(e) => setPassword(e.target.value)} className="h-10 text-xs font-semibold" /></div>
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
                             <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Role</label>
@@ -383,7 +372,7 @@ export default function UserManagementPage() {
                             </Select>
                           </div>
                         </div>
-                        <Button type="submit" disabled={isAdding} className="w-full bg-[#a3d133] text-[#3b5998] font-bold h-10 text-xs uppercase tracking-widest shadow-sm hover:opacity-90 transition-opacity">
+                        <Button type="submit" disabled={isAdding} className="w-full bg-[#a3d133] text-[#3b5998] font-bold h-10 text-xs uppercase tracking-widest shadow-sm">
                           {isAdding ? "Registering..." : "Add Permanent User"}
                         </Button>
                       </form>
@@ -401,31 +390,31 @@ export default function UserManagementPage() {
                     <CardContent className="p-0">
                       <Table>
                         <TableHeader>
-                          <TableRow className="bg-gray-50/50 hover:bg-gray-50/50">
-                            <TableHead className="text-[10px] font-bold uppercase py-4 tracking-widest">Staff Member</TableHead>
-                            <TableHead className="text-[10px] font-bold uppercase tracking-widest">Role</TableHead>
-                            <TableHead className="text-[10px] font-bold uppercase tracking-widest">Branch</TableHead>
-                            <TableHead className="text-[10px] font-bold uppercase text-right tracking-widest">Actions</TableHead>
+                          <TableRow className="bg-gray-50/50">
+                            <TableHead className="text-[10px] font-bold uppercase py-4">Staff Member</TableHead>
+                            <TableHead className="text-[10px] font-bold uppercase">Role</TableHead>
+                            <TableHead className="text-[10px] font-bold uppercase">Branch</TableHead>
+                            <TableHead className="text-[10px] font-bold uppercase text-right">Actions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {loadingUsers ? (
-                            <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">Syncing with Firestore...</TableCell></TableRow>
+                            <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">Connecting to Firestore...</TableCell></TableRow>
                           ) : systemUsers && systemUsers.length > 0 ? (
                             systemUsers.map((u: any) => (
-                              <TableRow key={u.id} className="hover:bg-gray-50 transition-colors">
+                              <TableRow key={u.id} className="hover:bg-gray-50">
                                 <TableCell className="py-4">
                                   <div className="flex flex-col">
-                                    <span className="text-xs font-bold uppercase text-[#3b5998] tracking-wide">{u.name}</span>
+                                    <span className="text-xs font-bold uppercase text-[#3b5998]">{u.name}</span>
                                     <span className="text-[10px] text-muted-foreground lowercase">{u.email}</span>
                                   </div>
                                 </TableCell>
                                 <TableCell className="py-4">
-                                  <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border tracking-widest ${u.role === 'ADMIN' ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
+                                  <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${u.role === 'ADMIN' ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
                                     {u.role}
                                   </span>
                                 </TableCell>
-                                <TableCell className="py-4 text-[10px] font-semibold text-gray-600 uppercase tracking-wide">
+                                <TableCell className="py-4 text-[10px] font-semibold text-gray-600 uppercase">
                                   {u.branch}
                                 </TableCell>
                                 <TableCell className="py-4 text-right">
@@ -435,7 +424,6 @@ export default function UserManagementPage() {
                                       size="icon" 
                                       onClick={() => togglePasswordVisibility(u.id)}
                                       className="h-8 w-8 text-gray-400 hover:text-[#3b5998]"
-                                      title="View Password"
                                     >
                                       {showPassword[u.id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                     </Button>
@@ -443,20 +431,19 @@ export default function UserManagementPage() {
                                       variant="ghost" 
                                       size="icon" 
                                       onClick={() => handleEditClick(u)} 
-                                      className="h-8 w-8 text-[#3b5998] hover:bg-[#3b5998]/10"
-                                      title="View Profile"
+                                      className="h-8 w-8 text-[#3b5998]"
                                     >
                                       <ShieldCheck className="w-4 h-4" />
                                     </Button>
                                   </div>
                                   {showPassword[u.id] && (
-                                    <div className="text-[9px] font-mono text-blue-600 mt-1 uppercase font-bold tracking-widest">PW: {u.password}</div>
+                                    <div className="text-[9px] font-mono text-blue-600 mt-1 uppercase font-bold">PW: {u.password}</div>
                                   )}
                                 </TableCell>
                               </TableRow>
                             ))
                           ) : (
-                            <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">No staff records found in database.</TableCell></TableRow>
+                            <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">No records found in database.</TableCell></TableRow>
                           )}
                         </TableBody>
                       </Table>

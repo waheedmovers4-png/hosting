@@ -88,10 +88,11 @@ export default function CityManagementPage() {
         logAction("Add City", `Added City: ${cityName}`);
         setCityName("");
         setCityCode("");
-        toast({ title: "Success", description: "City added to permanent database." });
+        toast({ title: "Success", description: "City added to database." });
         setIsAdding(false);
       })
-      .catch(async () => {
+      .catch(async (error) => {
+        console.error("Save City Error:", error);
         const err = new FirestorePermissionError({ path: citiesRef.path, operation: 'create', requestResourceData: cityData });
         errorEmitter.emit('permission-error', err);
         setIsAdding(false);
@@ -106,7 +107,8 @@ export default function CityManagementPage() {
         logAction("Delete City", `Deleted City: ${name}`);
         toast({ title: "Deleted", description: "City removed from database." });
       })
-      .catch(async () => {
+      .catch(async (error) => {
+        console.error("Delete City Error:", error);
         const err = new FirestorePermissionError({ path: docRef.path, operation: 'delete' });
         errorEmitter.emit('permission-error', err);
       });
@@ -196,20 +198,6 @@ export default function CityManagementPage() {
                         <Activity className="w-5 h-5" />
                         <span>User Activity</span>
                       </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Reports</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
-                      <ClipboardList className="w-5 h-5" />
-                      <span>Reports</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
