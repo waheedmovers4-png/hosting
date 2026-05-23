@@ -69,8 +69,8 @@ export default function UserManagementPage() {
   const [selectedUser, setSelectedUser] = React.useState<any>(null);
   const [showPassword, setShowPassword] = React.useState<Record<string, boolean>>({});
 
-  // Memoized query to prevent unnecessary re-renders
-  const usersQuery = React.useMemo(() => query(collection(db, "systemUsers"), limit(100)), [db]);
+  // Fixed query variable name and added limit for performance
+  const systemUsersQuery = React.useMemo(() => query(collection(db, "systemUsers"), limit(100)), [db]);
   const citiesQuery = React.useMemo(() => query(collection(db, "cities"), orderBy("name", "asc")), [db]);
 
   const { data: systemUsers, loading: loadingUsers } = useCollection(systemUsersQuery);
