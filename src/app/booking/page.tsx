@@ -35,7 +35,10 @@ import {
   ArrowDownLeft,
   Activity,
   Phone,
-  CreditCard as IdCard
+  CreditCard as IdCard,
+  Weight as WeightIcon,
+  Tag,
+  MessageSquare
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -391,14 +394,53 @@ export default function BookingPage() {
                   <span className="text-sm font-bold">Item Details (0)</span>
                 </CardHeader>
                 <CardContent className="p-4 space-y-4">
-                  <Select defaultValue="gernal">
-                    <SelectTrigger className="text-xs h-9 bg-gray-50"><SelectValue placeholder="GERNAL" /></SelectTrigger>
-                    <SelectContent><SelectItem value="gernal">GERNAL</SelectItem></SelectContent>
-                  </Select>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Product Type</Label>
+                    <Select defaultValue="gernal">
+                      <SelectTrigger className="text-xs h-9 bg-gray-50"><SelectValue placeholder="GERNAL" /></SelectTrigger>
+                      <SelectContent><SelectItem value="gernal">GERNAL</SelectItem></SelectContent>
+                    </Select>
+                  </div>
                   
-                  <div className="relative">
-                    <Package className="absolute left-3 top-2.5 h-4 w-4 text-red-400" />
-                    <Input placeholder="Item Detail" className="pl-9 text-xs h-9" />
+                  <div className="space-y-1">
+                    <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Item Detail</Label>
+                    <div className="relative">
+                      <Package className="absolute left-3 top-2.5 h-4 w-4 text-red-400" />
+                      <Input placeholder="Enter details..." className="pl-9 text-xs h-9" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Weight</Label>
+                      <div className="relative">
+                        <WeightIcon className="absolute left-3 top-2.5 h-4 w-4 text-blue-400" />
+                        <Input placeholder="0.0 kg" className="pl-9 text-xs h-9" />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Amount</Label>
+                      <div className="relative">
+                        <DollarSign className="absolute left-3 top-2.5 h-4 w-4 text-green-500" />
+                        <Input placeholder="0.00" className="pl-9 text-xs h-9" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Discount</Label>
+                    <div className="relative">
+                      <Tag className="absolute left-3 top-2.5 h-4 w-4 text-orange-400" />
+                      <Input placeholder="0.00" className="pl-9 text-xs h-9" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Special Instructions</Label>
+                    <div className="relative">
+                      <MessageSquare className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                      <Input placeholder="Any instructions..." className="pl-9 text-xs h-9" />
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-2 pt-2">
