@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -32,7 +33,6 @@ import {
   Trash2,
   User,
   ShieldCheck,
-  Building2,
   Mail,
   Lock,
   EyeOff
@@ -114,7 +114,7 @@ export default function UserManagementPage() {
       addDoc(collection(db, "systemUsers"), {
         name,
         email,
-        password, // Storing for management view as requested
+        password,
         role,
         branch,
         createdAt: serverTimestamp(),
@@ -124,7 +124,7 @@ export default function UserManagementPage() {
       setName("");
       setEmail("");
       setPassword("");
-      toast({ title: "Success", description: "User added successfully" });
+      toast({ title: "Success", description: "User registered permanently in database." });
     } catch (error) {
       toast({ title: "Error", description: "Failed to add user", variant: "destructive" });
     } finally {
@@ -182,7 +182,7 @@ export default function UserManagementPage() {
                 className="object-cover"
               />
             </div>
-            <span className="font-bold text-xl tracking-wide uppercase text-white">KHICANTT USER</span>
+            <span className="font-bold text-xl tracking-wide uppercase text-white">PORTAL ADMIN</span>
           </SidebarHeader>
           
           <SidebarContent className="px-2">
@@ -217,32 +217,6 @@ export default function UserManagementPage() {
             </SidebarGroup>
 
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Assignment</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Manifest")} className="text-white hover:bg-white/10">
-                      <Inbox className="w-5 h-5" />
-                      <span>Manifest</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("De-Manifest")} className="text-white hover:bg-white/10">
-                      <ArrowDownLeft className="w-5 h-5" />
-                      <span>De-Manifest</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Dispatch")} className="text-white hover:bg-white/10">
-                      <Send className="w-5 h-5" />
-                      <span>Dispatch</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
@@ -252,12 +226,6 @@ export default function UserManagementPage() {
                         <Users className="w-5 h-5" />
                         <span>User Management</span>
                       </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Account Management")} className="text-white hover:bg-white/10">
-                      <CreditCard className="w-5 h-5" />
-                      <span>Account Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
@@ -279,20 +247,6 @@ export default function UserManagementPage() {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Reports</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Reports")} className="text-white hover:bg-white/10">
-                      <FileText className="w-5 h-5" />
-                      <span>Report</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
           </SidebarContent>
 
           <div className="mt-auto p-4 border-t border-white/10">
@@ -307,7 +261,7 @@ export default function UserManagementPage() {
           <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-white px-6 shadow-sm">
             <SidebarTrigger className="text-[#3b5998]" />
             <div className="flex-1">
-              <h1 className="text-sm font-bold text-[#3b5998] uppercase tracking-widest">User Management</h1>
+              <h1 className="text-sm font-bold text-[#3b5998] uppercase tracking-widest">Staff Portal Management</h1>
             </div>
           </header>
           
@@ -316,7 +270,7 @@ export default function UserManagementPage() {
               <Card className="border-none shadow-sm overflow-hidden">
                 <CardHeader className="bg-[#3b5998] text-white py-3 px-4">
                   <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-wider">
-                    <PlusCircle className="w-4 h-4" /> Add New Staff
+                    <PlusCircle className="w-4 h-4" /> Register New Staff
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6">
@@ -326,7 +280,7 @@ export default function UserManagementPage() {
                       <div className="relative">
                         <User className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input 
-                          placeholder="e.g. ALI KHAN" 
+                          placeholder="Staff Name" 
                           value={name} 
                           onChange={(e) => setName(e.target.value)} 
                           className="pl-9 h-10 text-xs font-semibold"
@@ -339,7 +293,7 @@ export default function UserManagementPage() {
                         <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input 
                           type="email"
-                          placeholder="e.g. ali@cargo.com" 
+                          placeholder="staff@cargo.com" 
                           value={email} 
                           onChange={(e) => setEmail(e.target.value)} 
                           className="pl-9 h-10 text-xs font-semibold"
@@ -347,12 +301,12 @@ export default function UserManagementPage() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Initial Password</label>
+                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Login Password</label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input 
                           type="text"
-                          placeholder="Set Password" 
+                          placeholder="Password" 
                           value={password} 
                           onChange={(e) => setPassword(e.target.value)} 
                           className="pl-9 h-10 text-xs font-semibold"
@@ -374,17 +328,17 @@ export default function UserManagementPage() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Branch</label>
+                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Branch (Cities)</label>
                         <Select value={branch} onValueChange={setBranch}>
                           <SelectTrigger className="h-10 text-xs font-semibold">
-                            <SelectValue placeholder="Select Branch" />
+                            <SelectValue placeholder="Select City" />
                           </SelectTrigger>
                           <SelectContent>
                             {cities?.map((city: any) => (
                               <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
                             ))}
                             {(!cities || cities.length === 0) && (
-                              <SelectItem value="KHI-CANTT">KHI-CANTT</SelectItem>
+                              <SelectItem value="MAIN BRANCH">MAIN BRANCH</SelectItem>
                             )}
                           </SelectContent>
                         </Select>
@@ -395,7 +349,7 @@ export default function UserManagementPage() {
                       disabled={isAdding} 
                       className="w-full bg-[#a3d133] hover:bg-[#8eb72a] text-[#3b5998] font-bold h-10 text-xs uppercase"
                     >
-                      {isAdding ? "Adding..." : "Register User"}
+                      {isAdding ? "Adding..." : "Add Permanent User"}
                     </Button>
                   </form>
                 </CardContent>
@@ -406,10 +360,10 @@ export default function UserManagementPage() {
               <Card className="border-none shadow-sm overflow-hidden">
                 <CardHeader className="bg-gray-50 border-b flex flex-row items-center justify-between">
                   <CardTitle className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[#3b5998]" /> Registered Portal Users
+                    <ShieldCheck className="w-4 h-4 text-[#3b5998]" /> Registered Portal Staff
                   </CardTitle>
                   <span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-2 py-1 rounded-full">
-                    ACTIVE: {systemUsers?.length || 0}
+                    TOTAL: {systemUsers?.length || 0}
                   </span>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -425,7 +379,7 @@ export default function UserManagementPage() {
                     </TableHeader>
                     <TableBody>
                       {loadingUsers ? (
-                        <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">Loading staff...</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">Loading database...</TableCell></TableRow>
                       ) : systemUsers?.length === 0 ? (
                         <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">No portal users yet.</TableCell></TableRow>
                       ) : (
@@ -446,7 +400,7 @@ export default function UserManagementPage() {
                                 {u.role}
                               </span>
                             </TableCell>
-                            <TableCell className="py-3 text-[10px] font-semibold text-gray-600">
+                            <TableCell className="py-3 text-[10px] font-semibold text-gray-600 uppercase">
                               {u.branch}
                             </TableCell>
                             <TableCell className="py-3 text-[10px] text-muted-foreground">
@@ -458,7 +412,6 @@ export default function UserManagementPage() {
                                 size="icon" 
                                 onClick={() => handleEditClick(u)}
                                 className="h-8 w-8 text-[#3b5998] hover:bg-[#3b5998]/10"
-                                title="View/Edit Profile"
                               >
                                 <Eye className="w-4 h-4" />
                               </Button>
@@ -475,11 +428,11 @@ export default function UserManagementPage() {
         </SidebarInset>
       </div>
 
-      {/* Edit/View Profile Dialog */}
+      {/* Edit Modal */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-[#3b5998] uppercase">Staff Profile Details</DialogTitle>
+            <DialogTitle className="text-lg font-bold text-[#3b5998] uppercase tracking-wide">Edit Staff Profile</DialogTitle>
           </DialogHeader>
           {selectedUser && (
             <div className="grid gap-4 py-4">
@@ -492,53 +445,27 @@ export default function UserManagementPage() {
                 />
               </div>
               <div className="grid gap-2">
-                <label className="text-[10px] font-bold text-muted-foreground uppercase">Email Address</label>
-                <Input 
-                  value={selectedUser.email} 
-                  onChange={(e) => setSelectedUser({...selectedUser, email: e.target.value})}
-                  className="text-xs font-semibold"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                  <label className="text-[10px] font-bold text-muted-foreground uppercase">Role</label>
-                  <Select 
-                    value={selectedUser.role} 
-                    onValueChange={(val) => setSelectedUser({...selectedUser, role: val})}
-                  >
-                    <SelectTrigger className="text-xs font-semibold">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ADMIN">ADMIN</SelectItem>
-                      <SelectItem value="STAFF">STAFF</SelectItem>
-                      <SelectItem value="RIDER">RIDER</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-2">
-                  <label className="text-[10px] font-bold text-muted-foreground uppercase">Branch</label>
-                  <Select 
-                    value={selectedUser.branch} 
-                    onValueChange={(val) => setSelectedUser({...selectedUser, branch: val})}
-                  >
-                    <SelectTrigger className="text-xs font-semibold">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {cities?.map((city: any) => (
-                        <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                <label className="text-[10px] font-bold text-muted-foreground uppercase">Branch (Cities)</label>
+                <Select 
+                  value={selectedUser.branch} 
+                  onValueChange={(val) => setSelectedUser({...selectedUser, branch: val})}
+                >
+                  <SelectTrigger className="text-xs font-semibold">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cities?.map((city: any) => (
+                      <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="grid gap-2">
                 <label className="text-[10px] font-bold text-muted-foreground uppercase">Password</label>
                 <div className="relative">
                   <Input 
                     type={showPassword ? "text" : "password"} 
-                    value={selectedUser.password || "No Password Set"} 
+                    value={selectedUser.password || ""} 
                     onChange={(e) => setSelectedUser({...selectedUser, password: e.target.value})}
                     className="text-xs font-semibold pr-10"
                   />
@@ -573,7 +500,7 @@ export default function UserManagementPage() {
                 onClick={handleUpdateUser}
                 className="bg-[#3b5998] hover:bg-[#3b5998]/90 text-white text-[10px] font-bold uppercase h-9"
               >
-                Update Profile
+                Save Changes
               </Button>
             </div>
           </DialogFooter>

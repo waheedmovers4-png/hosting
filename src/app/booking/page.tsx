@@ -151,32 +151,6 @@ export default function BookingPage() {
             </SidebarGroup>
 
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Assignment</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Manifest")} className="text-white hover:bg-white/10">
-                      <Inbox className="w-5 h-5" />
-                      <span>Manifest</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("De-Manifest")} className="text-white hover:bg-white/10">
-                      <ArrowDownLeft className="w-5 h-5" />
-                      <span>De-Manifest</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Dispatch")} className="text-white hover:bg-white/10">
-                      <Send className="w-5 h-5" />
-                      <span>Dispatch</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
@@ -186,12 +160,6 @@ export default function BookingPage() {
                         <Users className="w-5 h-5" />
                         <span>User Management</span>
                       </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Account Management")} className="text-white hover:bg-white/10">
-                      <IdCard className="w-5 h-5" />
-                      <span>Account Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
@@ -208,20 +176,6 @@ export default function BookingPage() {
                         <Activity className="w-5 h-5" />
                         <span>User Activity</span>
                       </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Reports</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Reports")} className="text-white hover:bg-white/10">
-                      <FileText className="w-5 h-5" />
-                      <span>Report</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
@@ -377,7 +331,7 @@ export default function BookingPage() {
                         <SelectTrigger className="text-xs h-9 bg-gray-50"><SelectValue placeholder="Select City" /></SelectTrigger>
                         <SelectContent>
                           {cities?.map((city: any) => (
-                            <SelectItem key={city.id} value={city.id}>{city.name}</SelectItem>
+                            <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
