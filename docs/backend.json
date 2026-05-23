@@ -49,9 +49,35 @@
         "email": { "type": "string" },
         "role": { "type": "string" },
         "branch": { "type": "string" },
+        "password": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["name", "email", "role"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Cargo booking records.",
+      "type": "object",
+      "properties": {
+        "senderName": { "type": "string" },
+        "senderPhone": { "type": "string" },
+        "senderAddress": { "type": "string" },
+        "senderCnic": { "type": "string" },
+        "receiverName": { "type": "string" },
+        "receiverPhone": { "type": "string" },
+        "receiverAddress": { "type": "string" },
+        "receiverCnic": { "type": "string" },
+        "originBranch": { "type": "string" },
+        "destination": { "type": "string" },
+        "serviceType": { "type": "string" },
+        "paymentType": { "type": "string" },
+        "customerType": { "type": "string" },
+        "status": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["senderName", "receiverName", "originBranch", "destination", "createdAt"]
     }
   },
   "auth": {
@@ -73,6 +99,10 @@
     "/systemUsers/{userId}": {
       "schema": "SystemUser",
       "description": "Registered system users."
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Cargo bookings collection."
     }
   }
 }
