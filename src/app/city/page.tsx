@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -38,7 +39,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { useAuth, useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, addDoc, serverTimestamp, query, orderBy, deleteDoc, doc, limit } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, query, deleteDoc, doc, limit } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
@@ -55,7 +56,7 @@ export default function CityManagementPage() {
   const [cityCode, setCityCode] = React.useState("");
   const [isAdding, setIsAdding] = React.useState(false);
 
-  // Simplified query to ensure data visibility even without sorting index
+  // Simple query without orderBy to avoid index issues
   const citiesQuery = React.useMemo(() => query(collection(db, "cities"), limit(100)), [db]);
   const { data: cities, loading: loadingCities } = useCollection(citiesQuery);
 
@@ -95,6 +96,7 @@ export default function CityManagementPage() {
         setIsAdding(false);
       })
       .catch(async (error) => {
+        console.error("Save error:", error);
         const err = new FirestorePermissionError({ path: citiesRef.path, operation: 'create', requestResourceData: cityData });
         errorEmitter.emit('permission-error', err);
         setIsAdding(false);
@@ -292,8 +294,8 @@ export default function CityManagementPage() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {loadingCities ? (
-                        <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">Connecting to Firestore...</TableCell></TableRow>
+                      {loadingCities && (!cities || cities.length === 0) ? (
+                        <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">Checking Database...</TableCell></TableRow>
                       ) : cities && cities.length > 0 ? (
                         cities.map((city: any, i: number) => (
                           <TableRow key={city.id} className="hover:bg-gray-50 transition-colors">

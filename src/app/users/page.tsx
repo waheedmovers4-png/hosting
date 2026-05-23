@@ -69,11 +69,11 @@ export default function UserManagementPage() {
   const [selectedUser, setSelectedUser] = React.useState<any>(null);
   const [showPassword, setShowPassword] = React.useState<Record<string, boolean>>({});
 
-  // Use simple queries without orderBy to ensure data shows up regardless of missing fields
-  const usersQuery = React.useMemo(() => query(collection(db, "systemUsers"), limit(100)), [db]);
+  // Fail-safe queries without sorting
+  const systemUsersQuery = React.useMemo(() => query(collection(db, "systemUsers"), limit(100)), [db]);
   const citiesQuery = React.useMemo(() => query(collection(db, "cities"), limit(100)), [db]);
 
-  const { data: systemUsers, loading: loadingUsers } = useCollection(usersQuery);
+  const { data: systemUsers, loading: loadingUsers } = useCollection(systemUsersQuery);
   const { data: cities } = useCollection(citiesQuery);
 
   React.useEffect(() => {
@@ -433,8 +433,8 @@ export default function UserManagementPage() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {loadingUsers ? (
-                            <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">Connecting to Firestore...</TableCell></TableRow>
+                          {loadingUsers && (!systemUsers || systemUsers.length === 0) ? (
+                            <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">Checking Database...</TableCell></TableRow>
                           ) : systemUsers && systemUsers.length > 0 ? (
                             systemUsers.map((u: any) => (
                               <TableRow key={u.id} className="hover:bg-gray-50">
