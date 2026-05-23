@@ -8,7 +8,8 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { ShieldCheck, ArrowRight, Loader2, UserPlus } from "lucide-react";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
-import { useAuth } from "@/firebase";
+import { useAuth, useFirestore } from "@/firebase";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -38,6 +39,7 @@ export function LoginForm() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [isRegistering, setIsRegistering] = React.useState(false);
   const auth = useAuth();
+  const db = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,17 +49,37 @@ export function LoginForm() {
     },
   });
 
+  const recordSession = async (userId: string, email: string) => {
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    const deviceType = isMobile ? 'Mobile' : 'Desktop';
+    const sessionId = `${userId}_${deviceType}`;
+    
+    try {
+      await setDoc(doc(db, "userSessions", sessionId), {
+        userId,
+        email,
+        device: `${deviceType} (${navigator.platform})`,
+        lastActive: serverTimestamp(),
+        status: 'online',
+      }, { merge: true });
+    } catch (e) {
+      console.error("Error recording session", e);
+    }
+  };
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
       if (isRegistering) {
-        await createUserWithEmailAndPassword(auth, values.email, values.password);
+        const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+        await recordSession(userCredential.user.uid, values.email);
         toast({
           title: "Account Created",
           description: "Welcome to cargo portal! Your account has been successfully set up.",
         });
       } else {
-        await signInWithEmailAndPassword(auth, values.email, values.password);
+        const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+        await recordSession(userCredential.user.uid, values.email);
         toast({
           title: "Access Granted",
           description: "Welcome back to cargo portal.",
@@ -67,7 +89,6 @@ export function LoginForm() {
     } catch (error: any) {
       let errorMessage = error.message;
       
-      // Provide more helpful messages for common auth errors
       if (error.code === 'auth/invalid-credential') {
         errorMessage = "Invalid email or password. If you don't have an account, please click 'Sign Up' below.";
       } else if (error.code === 'auth/email-already-in-use') {

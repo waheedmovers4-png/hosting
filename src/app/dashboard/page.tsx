@@ -1,4 +1,6 @@
 
+'use client';
+
 import { DashboardContent } from "@/components/dashboard-content";
 import { 
   SidebarProvider, 
@@ -28,14 +30,25 @@ import {
   Send,
   ArrowDownLeft,
   Search,
-  ChevronDown
+  Activity
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
 
 export default function DashboardPage() {
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    router.push("/");
+  };
+
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-[#f0f2f5]">
@@ -54,7 +67,6 @@ export default function DashboardPage() {
           </SidebarHeader>
           
           <SidebarContent className="px-2">
-            {/* Main Section */}
             <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1">Main</SidebarGroupLabel>
               <SidebarGroupContent>
@@ -83,7 +95,6 @@ export default function DashboardPage() {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            {/* Assignment Section */}
             <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Assignment</SidebarGroupLabel>
               <SidebarGroupContent>
@@ -110,7 +121,6 @@ export default function DashboardPage() {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            {/* Management Section */}
             <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
               <SidebarGroupContent>
@@ -133,11 +143,18 @@ export default function DashboardPage() {
                       <span>City Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <Link href="/activity">
+                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                        <Activity className="w-5 h-5" />
+                        <span>User Activity</span>
+                      </SidebarMenuButton>
+                    </Link>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
 
-            {/* Reports Section */}
             <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Reports</SidebarGroupLabel>
               <SidebarGroupContent>
@@ -154,10 +171,10 @@ export default function DashboardPage() {
           </SidebarContent>
 
           <div className="mt-auto p-4 border-t border-white/10">
-            <Link href="/" className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/10">
+            <button onClick={handleSignOut} className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/10">
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>
-            </Link>
+            </button>
           </div>
         </Sidebar>
         
@@ -176,10 +193,10 @@ export default function DashboardPage() {
                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                 LIVE
               </div>
-              <Link href="/" className="flex items-center gap-1 text-sm font-bold text-red-500 hover:text-red-600">
+              <button onClick={handleSignOut} className="flex items-center gap-1 text-sm font-bold text-red-500 hover:text-red-600">
                 <LogOut className="w-4 h-4" />
                 <span>Logout</span>
-              </Link>
+              </button>
               <Select defaultValue="khi-cantt">
                 <SelectTrigger className="w-32 h-8 text-[10px] font-bold uppercase bg-gray-50">
                   <SelectValue placeholder="KHI-CANTT" />

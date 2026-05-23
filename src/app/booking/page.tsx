@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -22,7 +23,6 @@ import {
   CheckCircle, 
   Users, 
   FileText, 
-  Briefcase,
   Plus,
   LogOut,
   Bell,
@@ -35,7 +35,8 @@ import {
   Printer,
   Save,
   Send,
-  ArrowDownLeft
+  ArrowDownLeft,
+  Activity
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -47,12 +48,50 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
+import { useAuth, useFirestore, useUser } from "@/firebase";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { toast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
+import { signOut } from "firebase/auth";
 
 export default function BookingPage() {
+  const { user } = useUser();
+  const db = useFirestore();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const logActivity = async (action: string, details: string) => {
+    if (!user) return;
+    try {
+      await addDoc(collection(db, "userActivity"), {
+        userId: user.uid,
+        userName: user.email || user.uid,
+        action,
+        details,
+        timestamp: serverTimestamp(),
+      });
+    } catch (e) {
+      console.error("Error logging activity", e);
+    }
+  };
+
+  const handleSave = async () => {
+    // Simulate saving booking
+    toast({
+      title: "Booking Saved",
+      description: "New booking has been successfully recorded.",
+    });
+    await logActivity("Created Bilty", `Created a new booking/bilty at branch KHI-CANTT`);
+  };
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    router.push("/");
+  };
+
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-[#f0f2f5]">
-        {/* Sidebar */}
         <Sidebar variant="sidebar" className="border-none bg-[#3b5998] text-white">
           <SidebarHeader className="p-6 flex flex-col items-center gap-4 border-none">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
@@ -68,7 +107,6 @@ export default function BookingPage() {
           </SidebarHeader>
           
           <SidebarContent className="px-2">
-            {/* Main Section */}
             <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1">Main</SidebarGroupLabel>
               <SidebarGroupContent>
@@ -97,7 +135,6 @@ export default function BookingPage() {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            {/* Assignment Section */}
             <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Assignment</SidebarGroupLabel>
               <SidebarGroupContent>
@@ -124,7 +161,6 @@ export default function BookingPage() {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            {/* Management Section */}
             <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
               <SidebarGroupContent>
@@ -147,11 +183,18 @@ export default function BookingPage() {
                       <span>City Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <Link href="/activity">
+                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                        <Activity className="w-5 h-5" />
+                        <span>User Activity</span>
+                      </SidebarMenuButton>
+                    </Link>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
 
-            {/* Reports Section */}
             <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Reports</SidebarGroupLabel>
               <SidebarGroupContent>
@@ -168,10 +211,10 @@ export default function BookingPage() {
           </SidebarContent>
 
           <div className="mt-auto p-4 border-t border-white/10">
-            <Link href="/" className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/10">
+            <button onClick={handleSignOut} className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/10">
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>
-            </Link>
+            </button>
           </div>
         </Sidebar>
         
@@ -187,9 +230,7 @@ export default function BookingPage() {
           </header>
           
           <main className="p-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
-            {/* Column 1: Customer & Charges */}
             <div className="xl:col-span-4 space-y-4">
-              {/* Customer Section */}
               <Card className="border-none shadow-sm overflow-hidden">
                 <CardHeader className="bg-[#3b5998] text-white py-2 px-4 flex flex-row items-center justify-between">
                   <div className="flex items-center gap-2 text-sm font-bold">
@@ -245,7 +286,6 @@ export default function BookingPage() {
                 </CardContent>
               </Card>
 
-              {/* Charges Section */}
               <Card className="border-none shadow-sm overflow-hidden">
                 <CardHeader className="bg-[#5f8b5f] text-white py-2 px-4">
                   <div className="flex items-center gap-2 text-sm font-bold">
@@ -274,7 +314,6 @@ export default function BookingPage() {
                 </CardContent>
               </Card>
 
-              {/* Expenses Section */}
               <Card className="border-none shadow-sm overflow-hidden">
                 <CardHeader className="bg-[#4a7a8a] text-white py-2 px-4">
                   <div className="flex items-center gap-2 text-sm font-bold">
@@ -297,11 +336,9 @@ export default function BookingPage() {
               </Card>
             </div>
 
-            {/* Column 2: Sender & Receiver Details */}
             <div className="xl:col-span-4">
               <Card className="border-none shadow-sm overflow-hidden h-full">
                 <CardContent className="p-4 space-y-6">
-                  {/* Sender Details */}
                   <div className="space-y-4">
                     <h3 className="text-[#3b5998] font-bold text-sm border-b pb-2">Sender Details</h3>
                     <div className="grid grid-cols-2 gap-4">
@@ -351,7 +388,6 @@ export default function BookingPage() {
                     </div>
                   </div>
 
-                  {/* Receiver Details */}
                   <div className="space-y-4 pt-4 border-t">
                     <h3 className="text-[#3b5998] font-bold text-sm border-b pb-2">Receiver Details</h3>
                     <div className="grid grid-cols-2 gap-4">
@@ -399,7 +435,6 @@ export default function BookingPage() {
               </Card>
             </div>
 
-            {/* Column 3: Item Details */}
             <div className="xl:col-span-4">
               <Card className="border-none shadow-sm overflow-hidden h-full">
                 <CardHeader className="bg-[#3b5998] text-white py-2 px-4 flex flex-row items-center gap-2">
@@ -507,7 +542,7 @@ export default function BookingPage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 pt-2">
-                    <Button className="h-9 bg-[#6366f1] hover:bg-[#6366f1]/90 text-white font-bold text-xs">
+                    <Button onClick={handleSave} className="h-9 bg-[#6366f1] hover:bg-[#6366f1]/90 text-white font-bold text-xs">
                       <Save className="w-4 h-4 mr-2" /> Save
                     </Button>
                     <Button className="h-9 bg-[#0ea5e9] hover:bg-[#0ea5e9]/90 text-white font-bold text-xs">

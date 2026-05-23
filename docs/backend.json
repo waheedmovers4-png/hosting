@@ -1,0 +1,44 @@
+
+{
+  "entities": {
+    "UserActivity": {
+      "title": "User Activity",
+      "description": "Logs of user actions within the system.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "timestamp"]
+    },
+    "UserSession": {
+      "title": "User Session",
+      "description": "Information about active user devices and logins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "device": { "type": "string" },
+        "lastActive": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["online", "offline"] }
+      },
+      "required": ["userId", "email", "device", "lastActive"]
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "/userActivity/{activityId}": {
+      "schema": "UserActivity",
+      "description": "Global activity feed."
+    },
+    "/userSessions/{sessionId}": {
+      "schema": "UserSession",
+      "description": "Active user sessions for device tracking."
+    }
+  }
+}
