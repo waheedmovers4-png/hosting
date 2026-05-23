@@ -9,7 +9,7 @@ import * as z from "zod";
 import { ShieldCheck, ArrowRight, Loader2, UserPlus } from "lucide-react";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { useAuth, useFirestore } from "@/firebase";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp, getDoc } from "firebase/firestore";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -42,18 +42,34 @@ export function LoginForm() {
   const auth = useAuth();
   const db = useFirestore();
 
-  // Prevent hydration mismatch
   React.useEffect(() => {
     setMounted(true);
   }, []);
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
-  });
+  const syncUserToFirestore = async (userId: string, email: string, password?: string) => {
+    try {
+      const userRef = doc(db, "systemUsers", userId);
+      const userSnap = await getDoc(userRef);
+
+      // Agar user Firestore mein nahi hai, toh create karein
+      if (!userSnap.exists()) {
+        await setDoc(userRef, {
+          name: email.split('@')[0].toUpperCase(),
+          email: email,
+          role: "ADMIN", // Default role
+          branch: "KHI-CANTT", // Default branch
+          password: password || "********", 
+          createdAt: serverTimestamp(),
+          lastLogin: serverTimestamp(),
+        }, { merge: true });
+      } else {
+        // Sirf login time update karein
+        await setDoc(userRef, { lastLogin: serverTimestamp() }, { merge: true });
+      }
+    } catch (e) {
+      console.error("Error syncing user to Firestore", e);
+    }
+  };
 
   const recordSession = async (userId: string, email: string) => {
     const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
@@ -78,13 +94,15 @@ export function LoginForm() {
     try {
       if (isRegistering) {
         const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+        await syncUserToFirestore(userCredential.user.uid, values.email, values.password);
         await recordSession(userCredential.user.uid, values.email);
         toast({
           title: "Account Created",
-          description: "Welcome to cargo portal! Your account has been successfully set up.",
+          description: "Welcome to cargo portal! Your account is now synced with the database.",
         });
       } else {
         const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+        await syncUserToFirestore(userCredential.user.uid, values.email, values.password);
         await recordSession(userCredential.user.uid, values.email);
         toast({
           title: "Access Granted",
@@ -94,16 +112,14 @@ export function LoginForm() {
       router.push("/dashboard");
     } catch (error: any) {
       let errorMessage = error.message;
-      
       if (error.code === 'auth/invalid-credential') {
-        errorMessage = "Invalid email or password. If you don't have an account, please click 'Sign Up' below.";
+        errorMessage = "Invalid email or password.";
       } else if (error.code === 'auth/email-already-in-use') {
-        errorMessage = "This email is already in use. Please sign in instead.";
+        errorMessage = "This email is already in use.";
       }
-
       toast({
         variant: "destructive",
-        title: isRegistering ? "Registration Failed" : "Authentication Failed",
+        title: "Authentication Failed",
         description: errorMessage,
       });
     } finally {
@@ -127,9 +143,7 @@ export function LoginForm() {
         </div>
         <CardTitle className="text-2xl font-bold tracking-tight text-foreground">cargo portal</CardTitle>
         <CardDescription className="text-muted-foreground">
-          {isRegistering 
-            ? "Create a new account to access the logistics portal" 
-            : "Enter your credentials to access the logistics portal"}
+          {isRegistering ? "Create a new account" : "Sign in to your account"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -142,11 +156,7 @@ export function LoginForm() {
                 <FormItem>
                   <FormLabel className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Email Address</FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder="name@company.com" 
-                      {...field} 
-                      className="bg-secondary/50 border-transparent focus:bg-background transition-all"
-                    />
+                    <Input placeholder="name@company.com" {...field} className="bg-secondary/50 border-transparent focus:bg-background transition-all" />
                   </FormControl>
                   <FormMessage className="text-[11px]" />
                 </FormItem>
@@ -157,50 +167,23 @@ export function LoginForm() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <div className="flex items-center justify-between">
-                    <FormLabel className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Password</FormLabel>
-                    {!isRegistering && (
-                      <button type="button" className="text-xs text-accent hover:underline font-medium">Forgot Password?</button>
-                    )}
-                  </div>
+                  <FormLabel className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Password</FormLabel>
                   <FormControl>
-                    <Input 
-                      type="password" 
-                      placeholder="••••••••" 
-                      {...field} 
-                      className="bg-secondary/50 border-transparent focus:bg-background transition-all"
-                    />
+                    <Input type="password" placeholder="••••••••" {...field} className="bg-secondary/50 border-transparent focus:bg-background transition-all" />
                   </FormControl>
                   <FormMessage className="text-[11px]" />
                 </FormItem>
               )}
             />
-            <Button 
-              type="submit" 
-              className="w-full h-11 bg-primary hover:bg-primary/90 transition-transform active:scale-[0.98] font-semibold"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin mr-2" />
-              ) : (
-                <>
-                  {isRegistering ? "Register Account" : "Secure Login"}
-                  {isRegistering ? <UserPlus className="w-4 h-4 ml-2" /> : <ArrowRight className="w-4 h-4 ml-2" />}
-                </>
-              )}
+            <Button type="submit" className="w-full h-11 bg-primary hover:bg-primary/90 font-semibold" disabled={isLoading}>
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : (isRegistering ? "Register Account" : "Secure Login")}
             </Button>
           </form>
         </Form>
         <div className="mt-8 pt-6 border-t text-center">
           <p className="text-sm text-muted-foreground">
             {isRegistering ? "Already have an account?" : "Don't have an account?"}{" "}
-            <button 
-              onClick={() => {
-                setIsRegistering(!isRegistering);
-                form.reset();
-              }}
-              className="text-accent font-semibold hover:underline"
-            >
+            <button onClick={() => setIsRegistering(!isRegistering)} className="text-accent font-semibold hover:underline">
               {isRegistering ? "Sign In" : "Sign Up"}
             </button>
           </p>
