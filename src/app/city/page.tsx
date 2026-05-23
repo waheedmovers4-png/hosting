@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -72,9 +73,10 @@ export default function CityManagementPage() {
 
   const { data: cities, loading: loadingCities } = useCollection(citiesQuery);
 
-  const logAction = async (actionName: string, detailText?: string) => {
+  const logAction = (actionName: string, detailText?: string) => {
     if (!user || !db) return;
-    addDoc(collection(db, "userActivity"), {
+    const activityRef = collection(db, "userActivity");
+    const activityData = {
       userId: user.uid,
       userName: user.email || user.uid,
       action: detailText ? "ACTION" : "NAVIGATED",
@@ -82,11 +84,23 @@ export default function CityManagementPage() {
       device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
       ip: ipAddress,
       timestamp: serverTimestamp(),
+    };
+    addDoc(activityRef, activityData).catch(async () => {
+       const permissionError = new FirestorePermissionError({
+          path: activityRef.path,
+          operation: 'create',
+          requestResourceData: activityData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
     });
   };
 
-  const handleAddCity = async (e: React.FormEvent) => {
+  const handleAddCity = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      toast({ title: "Error", description: "You must be logged in to add a city", variant: "destructive" });
+      return;
+    }
     if (!cityName || !cityCode) {
       toast({ title: "Error", description: "Please fill all fields", variant: "destructive" });
       return;
@@ -121,7 +135,7 @@ export default function CityManagementPage() {
   };
 
   const handleDeleteCity = (cityId: string, name: string) => {
-    if (!db) return;
+    if (!db || !user) return;
     const docRef = doc(db, "cities", cityId);
     deleteDoc(docRef)
       .then(() => {

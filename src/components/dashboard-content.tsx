@@ -3,22 +3,13 @@
 
 import * as React from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   RefreshCw, 
   Package, 
   Truck, 
-  CheckCircle, 
-  XCircle, 
-  AlertTriangle, 
-  Users, 
-  User,
-  RotateCcw,
-  Clock,
-  MapPin,
-  DollarSign,
+  MapPin, 
+  DollarSign, 
   MessageSquare
 } from "lucide-react";
 import { useFirestore, useCollection } from "@/firebase";
@@ -51,7 +42,7 @@ function StatusCard({ count, label, colorClass, icon, isLarge = false }: StatusC
 export function DashboardContent() {
   const db = useFirestore();
   
-  // Real-time queries for stats
+  // Real-time queries for stats from Firestore
   const { data: bookings } = useCollection(collection(db, "bookings"));
   const { data: cities } = useCollection(collection(db, "cities"));
   const { data: staff } = useCollection(collection(db, "systemUsers"));

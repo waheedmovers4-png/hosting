@@ -24,11 +24,6 @@ import {
   Activity,
   Map,
   PlusCircle,
-  FileText,
-  Inbox,
-  ArrowDownLeft,
-  Send,
-  CreditCard,
   Eye,
   Trash2,
   User,
@@ -51,6 +46,8 @@ import { collection, addDoc, serverTimestamp, query, orderBy, deleteDoc, doc, up
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function UserManagementPage() {
   const db = useFirestore();
@@ -90,9 +87,10 @@ export default function UserManagementPage() {
     }
   }, [cities, branch]);
 
-  const logAction = async (actionName: string, detailText?: string) => {
-    if (!currentUser) return;
-    addDoc(collection(db, "userActivity"), {
+  const logAction = (actionName: string, detailText?: string) => {
+    if (!currentUser || !db) return;
+    const activityRef = collection(db, "userActivity");
+    const activityData = {
       userId: currentUser.uid,
       userName: currentUser.email || currentUser.uid,
       action: detailText ? "ACTION" : "NAVIGATED",
@@ -100,37 +98,57 @@ export default function UserManagementPage() {
       device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
       ip: "Detecting...",
       timestamp: serverTimestamp(),
+    };
+    addDoc(activityRef, activityData).catch(async () => {
+       const permissionError = new FirestorePermissionError({
+          path: activityRef.path,
+          operation: 'create',
+          requestResourceData: activityData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
     });
   };
 
-  const handleAddUser = async (e: React.FormEvent) => {
+  const handleAddUser = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentUser) {
+      toast({ title: "Error", description: "You must be logged in", variant: "destructive" });
+      return;
+    }
     if (!name || !email || !branch || !password) {
       toast({ title: "Error", description: "Please fill all fields", variant: "destructive" });
       return;
     }
     
     setIsAdding(true);
-    try {
-      addDoc(collection(db, "systemUsers"), {
+    const usersRef = collection(db, "systemUsers");
+    const userData = {
         name,
         email,
         password,
         role,
         branch,
         createdAt: serverTimestamp(),
+    };
+
+    addDoc(usersRef, userData)
+      .then(() => {
+        logAction("Add User", `Created new user profile: ${name} (${email}) at branch ${branch}`);
+        setName("");
+        setEmail("");
+        setPassword("");
+        toast({ title: "Success", description: "User registered permanently in database." });
+        setIsAdding(false);
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: usersRef.path,
+          operation: 'create',
+          requestResourceData: userData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        setIsAdding(false);
       });
-      
-      logAction("Add User", `Created new user profile: ${name} (${email}) at branch ${branch}`);
-      setName("");
-      setEmail("");
-      setPassword("");
-      toast({ title: "Success", description: "User registered permanently in database." });
-    } catch (error) {
-      toast({ title: "Error", description: "Failed to add user", variant: "destructive" });
-    } finally {
-      setIsAdding(false);
-    }
   };
 
   const handleEditClick = (u: any) => {
@@ -140,32 +158,51 @@ export default function UserManagementPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleUpdateUser = async () => {
-    if (!selectedUser) return;
-    try {
-      const userRef = doc(db, "systemUsers", selectedUser.id);
-      await updateDoc(userRef, {
+  const handleUpdateUser = () => {
+    if (!selectedUser || !db) return;
+    const userRef = doc(db, "systemUsers", selectedUser.id);
+    const updateData = {
         name: selectedUser.name,
         role: selectedUser.role,
         branch: selectedUser.branch,
         password: selectedUser.password
+    };
+
+    updateDoc(userRef, updateData)
+      .then(() => {
+        logAction("Update User", `Updated user: ${selectedUser.name}`);
+        toast({ title: "Updated", description: "User profile updated successfully" });
+        setIsEditing(false);
+        setSelectedUser(null);
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: userRef.path,
+          operation: 'update',
+          requestResourceData: updateData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
       });
-      logAction("Update User", `Updated user: ${selectedUser.name}`);
-      toast({ title: "Updated", description: "User profile updated successfully" });
-      setIsEditing(false);
-      setSelectedUser(null);
-    } catch (error) {
-      toast({ title: "Error", description: "Failed to update user", variant: "destructive" });
-    }
   };
 
   const handleDeleteUser = (userId: string, userName: string) => {
+    if (!db) return;
     if (confirm(`Are you sure you want to delete ${userName}?`)) {
-      deleteDoc(doc(db, "systemUsers", userId));
-      logAction("Delete User", `Deleted user: ${userName}`);
-      toast({ title: "Deleted", description: "User has been removed" });
-      setIsEditing(false);
-      setSelectedUser(null);
+      const userRef = doc(db, "systemUsers", userId);
+      deleteDoc(userRef)
+        .then(() => {
+          logAction("Delete User", `Deleted user: ${userName}`);
+          toast({ title: "Deleted", description: "User has been removed" });
+          setIsEditing(false);
+          setSelectedUser(null);
+        })
+        .catch(async (error) => {
+          const permissionError = new FirestorePermissionError({
+            path: userRef.path,
+            operation: 'delete',
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        });
     }
   };
 
