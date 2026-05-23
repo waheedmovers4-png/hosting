@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -69,9 +68,9 @@ export default function UserManagementPage() {
   const [selectedUser, setSelectedUser] = React.useState<any>(null);
   const [showPassword, setShowPassword] = React.useState<Record<string, boolean>>({});
 
-  // Fixed query variable name and added limit for performance
+  // Memoize queries to prevent infinite loops and fix reference error
   const systemUsersQuery = React.useMemo(() => query(collection(db, "systemUsers"), limit(100)), [db]);
-  const citiesQuery = React.useMemo(() => query(collection(db, "cities"), orderBy("name", "asc")), [db]);
+  const citiesQuery = React.useMemo(() => query(collection(db, "cities"), limit(100)), [db]);
 
   const { data: systemUsers, loading: loadingUsers } = useCollection(systemUsersQuery);
   const { data: cities } = useCollection(citiesQuery);

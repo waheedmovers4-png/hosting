@@ -46,7 +46,7 @@ export default function DashboardPage() {
   const db = useFirestore();
   const router = useRouter();
 
-  const logAction = React.useCallback(async (actionName: string) => {
+  const logAction = React.useCallback((actionName: string) => {
     if (!user || !db) return;
     addDoc(collection(db, "userActivity"), {
       userId: user.uid,

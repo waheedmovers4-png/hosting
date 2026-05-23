@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -56,7 +55,7 @@ export default function CityManagementPage() {
   const [cityCode, setCityCode] = React.useState("");
   const [isAdding, setIsAdding] = React.useState(false);
 
-  // Simplified query to ensure data visibility
+  // Simplified query to ensure data visibility even without sorting index
   const citiesQuery = React.useMemo(() => query(collection(db, "cities"), limit(100)), [db]);
   const { data: cities, loading: loadingCities } = useCollection(citiesQuery);
 
