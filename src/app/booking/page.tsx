@@ -52,7 +52,7 @@ export default function BookingPage() {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-[#f0f2f5]">
-        {/* Reusing the Sidebar from Dashboard for consistency */}
+        {/* Sidebar */}
         <Sidebar variant="sidebar" className="border-none bg-[#3b5998] text-white">
           <SidebarHeader className="p-6 flex flex-col items-center gap-4 border-none">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
@@ -351,9 +351,13 @@ export default function BookingPage() {
                   <span className="text-sm font-bold">Item Details (0)</span>
                 </CardHeader>
                 <CardContent className="p-4 space-y-4">
-                  <Select>
-                    <SelectTrigger className="text-xs h-9 bg-gray-50"><SelectValue placeholder="Select Product Type" /></SelectTrigger>
-                    <SelectContent><SelectItem value="p1">Product A</SelectItem></SelectContent>
+                  <Select defaultValue="gernal">
+                    <SelectTrigger className="text-xs h-9 bg-gray-50">
+                      <SelectValue placeholder="Select Product Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="gernal">GERNAL</SelectItem>
+                    </SelectContent>
                   </Select>
                   
                   <div className="relative">
