@@ -1,9 +1,8 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'VoyageVault | Logistics Portal',
+  title: 'cargo portal | Logistics Portal',
   description: 'Secure logistics management and travel logistics portal.',
 };
 

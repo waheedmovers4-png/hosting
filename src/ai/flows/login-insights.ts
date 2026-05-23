@@ -36,7 +36,7 @@ const prompt = ai.definePrompt({
   name: 'loginInsightsPrompt',
   input: {schema: LoginInsightsInputSchema},
   output: {schema: LoginInsightsOutputSchema},
-  prompt: `You are an AI assistant for VoyageVault, a logistics portal. Your task is to provide a brief and personalized summary of the user's account status or upcoming travel logistics.
+  prompt: `You are an AI assistant for cargo portal, a logistics portal. Your task is to provide a brief and personalized summary of the user's account status or upcoming travel logistics.
 
 User: {{{username}}}
 

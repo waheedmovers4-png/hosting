@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -51,7 +50,7 @@ export function LoginForm() {
       if (values.email && values.password) {
         toast({
           title: "Access Granted",
-          description: "Welcome back to VoyageVault.",
+          description: "Welcome back to cargo portal.",
         });
         // Redirect to dashboard
         router.push("/dashboard");
@@ -67,7 +66,7 @@ export function LoginForm() {
             <ShieldCheck className="w-8 h-8 text-primary" />
           </div>
         </div>
-        <CardTitle className="text-2xl font-bold tracking-tight text-foreground">VoyageVault</CardTitle>
+        <CardTitle className="text-2xl font-bold tracking-tight text-foreground">cargo portal</CardTitle>
         <CardDescription className="text-muted-foreground">
           Enter your credentials to access the logistics portal
         </CardDescription>

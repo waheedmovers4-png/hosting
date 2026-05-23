@@ -1,4 +1,3 @@
-
 import { LoginForm } from "@/components/login-form";
 import { Toaster } from "@/components/ui/toaster";
 import Image from "next/image";
@@ -26,7 +25,7 @@ export default function Home() {
         <LoginForm />
         
         <footer className="mt-12 text-sm text-muted-foreground font-medium opacity-60">
-          &copy; {new Date().getFullYear()} VoyageVault Logistics Solutions. All rights reserved.
+          &copy; {new Date().getFullYear()} cargo portal Logistics Solutions. All rights reserved.
         </footer>
       </div>
       
