@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -52,8 +53,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { useAuth, useFirestore, useUser } from "@/firebase";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { useAuth, useFirestore, useUser, useCollection } from "@/firebase";
+import { collection, addDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
@@ -64,6 +65,12 @@ export default function BookingPage() {
   const auth = useAuth();
   const router = useRouter();
   const [ipAddress, setIpAddress] = React.useState("Detecting...");
+
+  // Fetch cities for destination dropdown
+  const citiesQuery = React.useMemo(() => {
+    return query(collection(db, "cities"), orderBy("name", "asc"));
+  }, [db]);
+  const { data: cities } = useCollection(citiesQuery);
 
   React.useEffect(() => {
     fetch('https://api.ipify.org?format=json')
@@ -120,12 +127,12 @@ export default function BookingPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <Link href="/dashboard" onClick={() => logAction("Dashboard")} className="w-full">
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/dashboard" onClick={() => logAction("Dashboard")}>
                         <LayoutDashboard className="w-5 h-5" />
                         <span>Dashboard</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-l-full rounded-r-none ml-2">
@@ -186,18 +193,20 @@ export default function BookingPage() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("City Management")} className="text-white hover:bg-white/10">
-                      <Map className="w-5 h-5" />
-                      <span>City Management</span>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/city" onClick={() => logAction("City Management")}>
+                        <Map className="w-5 h-5" />
+                        <span>City Management</span>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/activity" onClick={() => logAction("User Activity")}>
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/activity" onClick={() => logAction("User Activity")}>
                         <Activity className="w-5 h-5" />
                         <span>User Activity</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -365,8 +374,9 @@ export default function BookingPage() {
                       <Select>
                         <SelectTrigger className="text-xs h-9 bg-gray-50"><SelectValue placeholder="Select City" /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="lahore">Lahore</SelectItem>
-                          <SelectItem value="islamabad">Islamabad</SelectItem>
+                          {cities?.map((city: any) => (
+                            <SelectItem key={city.id} value={city.id}>{city.name}</SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
@@ -404,7 +414,6 @@ export default function BookingPage() {
                   <span className="text-sm font-bold">Item Details (0)</span>
                 </CardHeader>
                 <CardContent className="p-4 space-y-3">
-                  {/* Product Type */}
                   <div className="flex items-center gap-2">
                     <div className="bg-red-50 p-2 rounded">
                       <Package className="w-4 h-4 text-red-500" />
@@ -419,7 +428,6 @@ export default function BookingPage() {
                     </Select>
                   </div>
 
-                  {/* Item Detail */}
                   <div className="space-y-1">
                     <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Item Detail</Label>
                     <div className="relative">
@@ -428,7 +436,6 @@ export default function BookingPage() {
                     </div>
                   </div>
 
-                  {/* Instruction */}
                   <div className="space-y-1">
                     <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Instruction</Label>
                     <div className="relative">
@@ -437,7 +444,6 @@ export default function BookingPage() {
                     </div>
                   </div>
 
-                  {/* Item Value */}
                   <div className="space-y-1">
                     <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Item Value</Label>
                     <div className="relative">
@@ -446,7 +452,6 @@ export default function BookingPage() {
                     </div>
                   </div>
 
-                  {/* Dimensions */}
                   <div className="grid grid-cols-3 gap-2">
                     <div className="space-y-1">
                       <Label className="text-[9px] font-semibold text-muted-foreground uppercase">Length (cm)</Label>
@@ -462,7 +467,6 @@ export default function BookingPage() {
                     </div>
                   </div>
 
-                  {/* Weight & Pieces */}
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
                       <Label className="text-[9px] font-semibold text-muted-foreground uppercase">Weight (Kg)</Label>
@@ -480,18 +484,15 @@ export default function BookingPage() {
                     </div>
                   </div>
 
-                  {/* Delivery Charges Label */}
                   <div className="flex justify-between items-center text-[11px] font-bold text-gray-600 border-b pb-1">
                     <span>Delivery Charges</span>
                     <span>0</span>
                   </div>
 
-                  {/* Add Item Button */}
                   <Button className="w-full bg-[#34d399] hover:bg-[#10b981] h-8 text-white font-bold text-xs">
                     <Plus className="w-4 h-4 mr-1" /> Add Item
                   </Button>
 
-                  {/* Charges Table */}
                   <div className="rounded-md overflow-hidden border border-[#0d9488]">
                     <div className="bg-[#1f2937] text-white flex text-[10px] font-bold py-1 px-2 border-b border-[#0d9488]">
                       <div className="flex-1">Item</div>

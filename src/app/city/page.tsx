@@ -31,7 +31,8 @@ import {
   CreditCard,
   Eye,
   Trash2,
-  Building2
+  Building2,
+  Globe
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -83,13 +84,13 @@ export default function CityManagementPage() {
     
     setIsAdding(true);
     try {
-      await addDoc(collection(db, "cities"), {
+      addDoc(collection(db, "cities"), {
         name: cityName.toUpperCase(),
         code: cityCode.toUpperCase(),
         addedAt: serverTimestamp(),
       });
       
-      await logAction("Add City", `Added new city: ${cityName}`);
+      logAction("Add City", `Added new city: ${cityName}`);
       setCityName("");
       setCityCode("");
       toast({ title: "Success", description: "City added successfully" });
@@ -100,14 +101,10 @@ export default function CityManagementPage() {
     }
   };
 
-  const handleDeleteCity = async (cityId: string, name: string) => {
-    try {
-      await deleteDoc(doc(db, "cities", cityId));
-      await logAction("Delete City", `Deleted city: ${name}`);
-      toast({ title: "Deleted", description: "City has been removed" });
-    } catch (error) {
-      toast({ title: "Error", description: "Failed to delete city", variant: "destructive" });
-    }
+  const handleDeleteCity = (cityId: string, name: string) => {
+    deleteDoc(doc(db, "cities", cityId));
+    logAction("Delete City", `Deleted city: ${name}`);
+    toast({ title: "Deleted", description: "City has been removed" });
   };
 
   const handleSignOut = async () => {
@@ -137,20 +134,20 @@ export default function CityManagementPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <Link href="/dashboard" onClick={() => logAction("Dashboard")}>
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/dashboard" onClick={() => logAction("Dashboard")}>
                         <LayoutDashboard className="w-5 h-5" />
                         <span>Dashboard</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/booking" onClick={() => logAction("New Booking")}>
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/booking" onClick={() => logAction("New Booking")}>
                         <Plus className="w-5 h-5" />
                         <span>New Booking</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton onClick={() => logAction("View All Booking")} className="text-white hover:bg-white/10">
@@ -205,20 +202,20 @@ export default function CityManagementPage() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/city">
-                      <SidebarMenuButton isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-l-full rounded-r-none ml-2">
+                    <SidebarMenuButton asChild isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-l-full rounded-r-none ml-2">
+                      <Link href="/city">
                         <Map className="w-5 h-5" />
                         <span>City Management</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/activity" onClick={() => logAction("User Activity")}>
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/activity" onClick={() => logAction("User Activity")}>
                         <Activity className="w-5 h-5" />
                         <span>User Activity</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -280,7 +277,7 @@ export default function CityManagementPage() {
                     <div className="space-y-2">
                       <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">City Code</label>
                       <div className="relative">
-                        <Activity className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Globe className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input 
                           placeholder="e.g. KHI" 
                           value={cityCode} 

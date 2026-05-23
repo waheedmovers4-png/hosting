@@ -101,12 +101,12 @@ export default function DashboardPage() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/booking" onClick={() => logAction("New Booking")} className="w-full">
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/booking" onClick={() => logAction("New Booking")}>
                         <Plus className="w-5 h-5" />
                         <span>New Booking</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton onClick={() => logAction("View All Booking")} className="text-white hover:bg-white/10">
@@ -161,20 +161,20 @@ export default function DashboardPage() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/city" onClick={() => logAction("City Management")}>
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/city" onClick={() => logAction("City Management")}>
                         <Map className="w-5 h-5" />
                         <span>City Management</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/activity" onClick={() => logAction("User Activity")}>
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/activity" onClick={() => logAction("User Activity")}>
                         <Activity className="w-5 h-5" />
                         <span>User Activity</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>

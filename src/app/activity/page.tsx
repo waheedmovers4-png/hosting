@@ -27,15 +27,15 @@ import {
   Clock,
   User,
   MousePointer2,
+  Globe,
+  Monitor,
   Eye,
   Inbox,
   ArrowDownLeft,
   Send,
   CreditCard,
   Map,
-  FileText,
-  Globe,
-  Monitor
+  FileText
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -112,20 +112,20 @@ export default function ActivityPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <Link href="/dashboard" onClick={() => logAction("Dashboard")}>
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/dashboard" onClick={() => logAction("Dashboard")}>
                         <LayoutDashboard className="w-5 h-5" />
                         <span>Dashboard</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/booking" onClick={() => logAction("New Booking")}>
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/booking" onClick={() => logAction("New Booking")}>
                         <Plus className="w-5 h-5" />
                         <span>New Booking</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton onClick={() => logAction("View All Booking")} className="text-white hover:bg-white/10">
@@ -180,20 +180,20 @@ export default function ActivityPage() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/city" onClick={() => logAction("City Management")}>
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/city" onClick={() => logAction("City Management")}>
                         <Map className="w-5 h-5" />
                         <span>City Management</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/activity" onClick={() => logAction("User Activity")}>
-                      <SidebarMenuButton isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-l-full rounded-r-none ml-2">
+                    <SidebarMenuButton asChild isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-l-full rounded-r-none ml-2">
+                      <Link href="/activity">
                         <Activity className="w-5 h-5" />
                         <span>User Activity</span>
-                      </SidebarMenuButton>
-                    </Link>
+                      </Link>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
