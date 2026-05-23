@@ -34,7 +34,8 @@ import {
   User,
   ShieldCheck,
   Building2,
-  Mail
+  Mail,
+  Lock
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -57,6 +58,7 @@ export default function UserManagementPage() {
   
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
   const [role, setRole] = React.useState("STAFF");
   const [branch, setBranch] = React.useState("");
   const [isAdding, setIsAdding] = React.useState(false);
@@ -96,7 +98,7 @@ export default function UserManagementPage() {
 
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !branch) {
+    if (!name || !email || !branch || !password) {
       toast({ title: "Error", description: "Please fill all fields", variant: "destructive" });
       return;
     }
@@ -114,6 +116,7 @@ export default function UserManagementPage() {
       logAction("Add User", `Created new user profile: ${name} (${email}) at branch ${branch}`);
       setName("");
       setEmail("");
+      setPassword("");
       toast({ title: "Success", description: "User added successfully" });
     } catch (error) {
       toast({ title: "Error", description: "Failed to add user", variant: "destructive" });
@@ -306,6 +309,19 @@ export default function UserManagementPage() {
                           placeholder="e.g. ali@cargo.com" 
                           value={email} 
                           onChange={(e) => setEmail(e.target.value)} 
+                          className="pl-9 h-10 text-xs font-semibold"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Password</label>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                          type="password"
+                          placeholder="••••••••" 
+                          value={password} 
+                          onChange={(e) => setPassword(e.target.value)} 
                           className="pl-9 h-10 text-xs font-semibold"
                         />
                       </div>
