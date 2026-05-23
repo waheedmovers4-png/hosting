@@ -113,7 +113,7 @@ export default function BookingPage() {
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image 
                 src="https://picsum.photos/seed/monument/200/200" 
-                alt="Karachi Cantt Logo" 
+                alt="Logo" 
                 fill 
                 className="object-cover"
               />

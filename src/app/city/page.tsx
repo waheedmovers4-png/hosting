@@ -120,7 +120,7 @@ export default function CityManagementPage() {
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image 
                 src="https://picsum.photos/seed/monument/200/200" 
-                alt="Karachi Cantt Logo" 
+                alt="Logo" 
                 fill 
                 className="object-cover"
               />
@@ -164,22 +164,24 @@ export default function CityManagementPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Manifest")} className="text-white hover:bg-white/10">
-                      <Inbox className="w-5 h-5" />
-                      <span>Manifest</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("De-Manifest")} className="text-white hover:bg-white/10">
-                      <ArrowDownLeft className="w-5 h-5" />
-                      <span>De-Manifest</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Dispatch")} className="text-white hover:bg-white/10">
-                      <Send className="w-5 h-5" />
-                      <span>Dispatch</span>
-                    </SidebarMenuButton>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton onClick={() => logAction("Manifest")} className="text-white hover:bg-white/10">
+                        <Inbox className="w-5 h-5" />
+                        <span>Manifest</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton onClick={() => logAction("De-Manifest")} className="text-white hover:bg-white/10">
+                        <ArrowDownLeft className="w-5 h-5" />
+                        <span>De-Manifest</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton onClick={() => logAction("Dispatch")} className="text-white hover:bg-white/10">
+                        <Send className="w-5 h-5" />
+                        <span>Dispatch</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -190,9 +192,11 @@ export default function CityManagementPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("User Management")} className="text-white hover:bg-white/10">
-                      <Users className="w-5 h-5" />
-                      <span>User Management</span>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/users" onClick={() => logAction("User Management")}>
+                        <Users className="w-5 h-5" />
+                        <span>User Management</span>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>

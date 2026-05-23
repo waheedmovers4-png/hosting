@@ -98,7 +98,7 @@ export default function ActivityPage() {
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image 
                 src="https://picsum.photos/seed/monument/200/200" 
-                alt="Karachi Cantt Logo" 
+                alt="Logo" 
                 fill 
                 className="object-cover"
               />
@@ -168,9 +168,11 @@ export default function ActivityPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("User Management")} className="text-white hover:bg-white/10">
-                      <Users className="w-5 h-5" />
-                      <span>User Management</span>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/users" onClick={() => logAction("User Management")}>
+                        <Users className="w-5 h-5" />
+                        <span>User Management</span>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
