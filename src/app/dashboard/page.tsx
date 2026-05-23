@@ -25,7 +25,8 @@ import {
   Briefcase,
   Plus,
   LogOut,
-  Bell
+  Bell,
+  Map
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -39,7 +40,7 @@ export default function DashboardPage() {
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image 
                 src="https://picsum.photos/seed/monument/200/200" 
-                alt="Logo" 
+                alt="Karachi Cantt Logo" 
                 fill 
                 className="object-cover"
                 data-ai-hint="monument landmark"
@@ -78,7 +79,7 @@ export default function DashboardPage() {
 
             {/* Assignment Section */}
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Assignemnt</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Assignment</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -88,8 +89,8 @@ export default function DashboardPage() {
                         <span>Manifest</span>
                       </SidebarMenuButton>
                       <div className="flex gap-2 opacity-80">
-                        <Eye className="w-3 h-3" />
-                        <Plus className="w-3 h-3" />
+                        <Eye className="w-3 h-3 cursor-pointer hover:text-[#a3d133]" />
+                        <Plus className="w-3 h-3 cursor-pointer hover:text-[#a3d133]" />
                       </div>
                     </div>
                   </SidebarMenuItem>
@@ -100,8 +101,8 @@ export default function DashboardPage() {
                         <span>De-Manifest</span>
                       </SidebarMenuButton>
                       <div className="flex gap-2 opacity-80">
-                        <Eye className="w-3 h-3" />
-                        <Plus className="w-3 h-3" />
+                        <Eye className="w-3 h-3 cursor-pointer hover:text-[#a3d133]" />
+                        <Plus className="w-3 h-3 cursor-pointer hover:text-[#a3d133]" />
                       </div>
                     </div>
                   </SidebarMenuItem>
@@ -123,7 +124,7 @@ export default function DashboardPage() {
 
             {/* Account Section */}
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1">Account</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Account</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -140,17 +141,27 @@ export default function DashboardPage() {
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
-                      <Briefcase className="w-5 h-5" />
-                      <span>Reports</span>
+                      <Map className="w-5 h-5" />
+                      <span>City Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
 
-            {/* Bottom Reports Label */}
+            {/* Reports Section */}
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1">Reports</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Reports</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Briefcase className="w-5 h-5" />
+                      <span>Daily Reports</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
 
