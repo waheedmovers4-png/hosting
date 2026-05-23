@@ -86,23 +86,23 @@
   "firestore": {
     "/userActivity/{activityId}": {
       "schema": "UserActivity",
-      "description": "Global activity feed."
+      "description": "Global activity feed for tracking user interactions."
     },
     "/userSessions/{sessionId}": {
       "schema": "UserSession",
-      "description": "Active user sessions for device tracking."
+      "description": "Active user sessions for device tracking and security."
     },
     "/cities/{cityId}": {
       "schema": "City",
-      "description": "List of available cities for logistics."
+      "description": "List of available logistics cities and branches."
     },
     "/systemUsers/{userId}": {
       "schema": "SystemUser",
-      "description": "Registered system users."
+      "description": "Registered system portal users and staff members."
     },
     "/bookings/{bookingId}": {
       "schema": "Booking",
-      "description": "Cargo bookings collection."
+      "description": "Main cargo bookings and shipment records."
     }
   }
 }

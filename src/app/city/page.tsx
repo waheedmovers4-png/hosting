@@ -18,21 +18,15 @@ import {
 } from "@/components/ui/sidebar";
 import { 
   LayoutDashboard, 
-  Users, 
   Plus,
   LogOut,
   Activity,
   Map,
   PlusCircle,
-  FileText,
-  Inbox,
-  ArrowDownLeft,
-  Send,
-  CreditCard,
-  Eye,
   Trash2,
   Building2,
-  Globe
+  Globe,
+  Users
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -57,52 +51,26 @@ export default function CityManagementPage() {
   const [cityName, setCityName] = React.useState("");
   const [cityCode, setCityCode] = React.useState("");
   const [isAdding, setIsAdding] = React.useState(false);
-  const [ipAddress, setIpAddress] = React.useState("Detecting...");
 
-  React.useEffect(() => {
-    fetch('https://api.ipify.org?format=json')
-      .then(res => res.json())
-      .then(data => setIpAddress(data.ip))
-      .catch(() => setIpAddress("Unknown"));
-  }, []);
-
-  const citiesQuery = React.useMemo(() => {
-    if (!db) return null;
-    return query(collection(db, "cities"), orderBy("name", "asc"));
-  }, [db]);
-
+  const citiesQuery = React.useMemo(() => query(collection(db, "cities"), orderBy("name", "asc")), [db]);
   const { data: cities, loading: loadingCities } = useCollection(citiesQuery);
 
   const logAction = (actionName: string, detailText?: string) => {
-    if (!user || !db) return;
-    const activityRef = collection(db, "userActivity");
-    const activityData = {
+    if (!user) return;
+    addDoc(collection(db, "userActivity"), {
       userId: user.uid,
       userName: user.email || user.uid,
       action: detailText ? "ACTION" : "NAVIGATED",
       details: detailText || `Clicked: ${actionName}`,
-      device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
-      ip: ipAddress,
       timestamp: serverTimestamp(),
-    };
-    addDoc(activityRef, activityData).catch(async () => {
-       const permissionError = new FirestorePermissionError({
-          path: activityRef.path,
-          operation: 'create',
-          requestResourceData: activityData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
     });
   };
 
   const handleAddCity = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      toast({ title: "Error", description: "You must be logged in to add a city", variant: "destructive" });
-      return;
-    }
+    if (!user) return;
     if (!cityName || !cityCode) {
-      toast({ title: "Error", description: "Please fill all fields", variant: "destructive" });
+      toast({ title: "Error", description: "Fill all fields", variant: "destructive" });
       return;
     }
     
@@ -114,40 +82,32 @@ export default function CityManagementPage() {
     };
 
     const citiesRef = collection(db, "cities");
-    
     addDoc(citiesRef, cityData)
       .then(() => {
-        logAction("Add City", `Added new city: ${cityName}`);
+        logAction("Add City", `Added: ${cityName}`);
         setCityName("");
         setCityCode("");
-        toast({ title: "Success", description: "City added permanently in database." });
+        toast({ title: "Success", description: "City added permanently." });
         setIsAdding(false);
       })
-      .catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: citiesRef.path,
-          operation: 'create',
-          requestResourceData: cityData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
+      .catch(async () => {
+        const err = new FirestorePermissionError({ path: citiesRef.path, operation: 'create', requestResourceData: cityData });
+        errorEmitter.emit('permission-error', err);
         setIsAdding(false);
       });
   };
 
   const handleDeleteCity = (cityId: string, name: string) => {
-    if (!db || !user) return;
+    if (!db) return;
     const docRef = doc(db, "cities", cityId);
     deleteDoc(docRef)
       .then(() => {
-        logAction("Delete City", `Deleted city: ${name}`);
-        toast({ title: "Deleted", description: "City has been removed" });
+        logAction("Delete City", `Deleted: ${name}`);
+        toast({ title: "Deleted", description: "City removed." });
       })
-      .catch(async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: docRef.path,
-          operation: 'delete',
-        });
-        errorEmitter.emit('permission-error', permissionError);
+      .catch(async () => {
+        const err = new FirestorePermissionError({ path: docRef.path, operation: 'delete' });
+        errorEmitter.emit('permission-error', err);
       });
   };
 
@@ -160,21 +120,15 @@ export default function CityManagementPage() {
     <SidebarProvider>
       <div className="flex h-screen w-full bg-[#f0f2f5]">
         <Sidebar variant="sidebar" className="border-none bg-[#3b5998] text-white">
-          <SidebarHeader className="p-6 flex flex-col items-center gap-4 border-none">
+          <SidebarHeader className="p-6 flex flex-col items-center gap-4">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
-              <Image 
-                src="https://picsum.photos/seed/monument/200/200" 
-                alt="Logo" 
-                fill 
-                className="object-cover"
-              />
+              <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" />
             </div>
-            <span className="font-bold text-xl tracking-wide uppercase text-white">KHICANTT USER</span>
+            <span className="font-bold text-xl uppercase">PORTAL ADMIN</span>
           </SidebarHeader>
-          
           <SidebarContent className="px-2">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1">Main</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Main</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -193,41 +147,26 @@ export default function CityManagementPage() {
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("View All Booking")} className="text-white hover:bg-white/10">
-                      <Eye className="w-5 h-5" />
-                      <span>View All Booking</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Management</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
                     <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/users" onClick={() => logAction("User Management")}>
+                      <Link href="/users" onClick={() => logAction("Users")}>
                         <Users className="w-5 h-5" />
                         <span>User Management</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-l-full rounded-r-none ml-2">
+                    <SidebarMenuButton asChild isActive className="bg-white text-[#3b5998] rounded-md">
                       <Link href="/city">
                         <Map className="w-5 h-5" />
                         <span>City Management</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/activity" onClick={() => logAction("User Activity")}>
-                        <Activity className="w-5 h-5" />
-                        <span>User Activity</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -235,9 +174,8 @@ export default function CityManagementPage() {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
-
           <div className="mt-auto p-4 border-t border-white/10">
-            <button onClick={handleSignOut} className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/10">
+            <button onClick={handleSignOut} className="flex w-full items-center gap-3 px-4 py-3 text-sm text-white/70 hover:text-white rounded-lg hover:bg-white/10">
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>
             </button>
@@ -247,114 +185,29 @@ export default function CityManagementPage() {
         <SidebarInset className="flex-1 overflow-auto">
           <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-white px-6 shadow-sm">
             <SidebarTrigger className="text-[#3b5998]" />
-            <div className="flex-1">
-              <h1 className="text-sm font-bold text-[#3b5998] uppercase tracking-widest">City Management</h1>
-            </div>
+            <h1 className="text-sm font-bold text-[#3b5998] uppercase tracking-widest">City Management</h1>
           </header>
-          
           <main className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-4">
-              <Card className="border-none shadow-sm overflow-hidden">
-                <CardHeader className="bg-[#3b5998] text-white py-3 px-4">
-                  <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-wider">
-                    <PlusCircle className="w-4 h-4" /> Add New City
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <form onSubmit={handleAddCity} className="space-y-4">
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">City Name</label>
-                      <div className="relative">
-                        <Building2 className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                          placeholder="e.g. KARACHI" 
-                          value={cityName} 
-                          onChange={(e) => setCityName(e.target.value)} 
-                          className="pl-9 h-10 text-xs font-semibold uppercase"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">City Code</label>
-                      <div className="relative">
-                        <Globe className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                          placeholder="e.g. KHI" 
-                          value={cityCode} 
-                          onChange={(e) => setCityCode(e.target.value)} 
-                          className="pl-9 h-10 text-xs font-semibold uppercase"
-                        />
-                      </div>
-                    </div>
-                    <Button 
-                      type="submit" 
-                      disabled={isAdding} 
-                      className="w-full bg-[#a3d133] hover:bg-[#8eb72a] text-[#3b5998] font-bold h-10 text-xs uppercase"
-                    >
-                      {isAdding ? "Adding..." : "Add City Permanent"}
-                    </Button>
-                  </form>
-                </CardContent>
+              <Card className="border-none shadow-sm">
+                <CardHeader className="bg-[#3b5998] text-white py-3 px-4"><CardTitle className="text-sm font-bold flex items-center gap-2 uppercase"><PlusCircle className="w-4 h-4" /> Add City</CardTitle></CardHeader>
+                <CardContent className="p-6"><form onSubmit={handleAddCity} className="space-y-4">
+                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase text-muted-foreground">City Name</label><Input placeholder="KARACHI" value={cityName} onChange={(e) => setCityName(e.target.value)} className="h-10 text-xs font-semibold uppercase" /></div>
+                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase text-muted-foreground">City Code</label><Input placeholder="KHI" value={cityCode} onChange={(e) => setCityCode(e.target.value)} className="h-10 text-xs font-semibold uppercase" /></div>
+                  <Button type="submit" disabled={isAdding} className="w-full bg-[#a3d133] text-[#3b5998] font-bold h-10 text-xs uppercase">{isAdding ? "Adding..." : "Add Permanent"}</Button>
+                </form></CardContent>
               </Card>
             </div>
-
             <div className="lg:col-span-8">
               <Card className="border-none shadow-sm overflow-hidden">
-                <CardHeader className="bg-gray-50 border-b flex flex-row items-center justify-between">
-                  <CardTitle className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
-                    <Map className="w-4 h-4 text-[#3b5998]" /> Registered Cities
-                  </CardTitle>
-                  <span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-2 py-1 rounded-full">
-                    TOTAL: {cities?.length || 0}
-                  </span>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="bg-gray-50/50">
-                        <TableHead className="text-[10px] font-bold uppercase w-12 text-center">No.</TableHead>
-                        <TableHead className="text-[10px] font-bold uppercase">City Name</TableHead>
-                        <TableHead className="text-[10px] font-bold uppercase">Code</TableHead>
-                        <TableHead className="text-[10px] font-bold uppercase">Added On</TableHead>
-                        <TableHead className="text-[10px] font-bold uppercase text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {loadingCities ? (
-                        <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">Loading cities...</TableCell></TableRow>
-                      ) : !cities || cities.length === 0 ? (
-                        <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">No cities registered yet.</TableCell></TableRow>
-                      ) : (
-                        cities.map((city: any, index: number) => (
-                          <TableRow key={city.id} className="hover:bg-gray-50 transition-colors">
-                            <TableCell className="text-center text-[10px] font-bold text-muted-foreground">{index + 1}</TableCell>
-                            <TableCell className="py-3">
-                              <span className="text-xs font-bold text-gray-800 uppercase">{city.name}</span>
-                            </TableCell>
-                            <TableCell className="py-3">
-                              <span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/5 px-2 py-0.5 rounded border border-[#3b5998]/10 uppercase">
-                                {city.code}
-                              </span>
-                            </TableCell>
-                            <TableCell className="py-3 text-[10px] text-muted-foreground">
-                              {city.addedAt?.toDate().toLocaleDateString() || "Saving..."}
-                            </TableCell>
-                            <TableCell className="py-3 text-right">
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                onClick={() => handleDeleteCity(city.id, city.name)}
-                                className="h-8 w-8 text-red-400 hover:text-red-600 hover:bg-red-50"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </CardContent>
+                <CardHeader className="bg-gray-50 border-b flex flex-row items-center justify-between"><CardTitle className="text-sm font-bold text-gray-700 uppercase flex items-center gap-2"><Map className="w-4 h-4 text-[#3b5998]" /> Cities</CardTitle><span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-2 py-1 rounded-full">TOTAL: {cities?.length || 0}</span></CardHeader>
+                <CardContent className="p-0"><Table><TableHeader><TableRow className="bg-gray-50/50"><TableHead className="text-[10px] font-bold uppercase">No.</TableHead><TableHead className="text-[10px] font-bold uppercase">City</TableHead><TableHead className="text-[10px] font-bold uppercase">Code</TableHead><TableHead className="text-[10px] font-bold uppercase text-right">Actions</TableHead></TableRow></TableHeader>
+                  <TableBody>
+                    {loadingCities ? (<TableRow><TableCell colSpan={4} className="text-center py-8 text-xs italic">Loading...</TableCell></TableRow>) : cities?.map((city: any, i: number) => (
+                      <TableRow key={city.id} className="hover:bg-gray-50 transition-colors"><TableCell className="text-[10px] font-bold text-muted-foreground">{i + 1}</TableCell><TableCell className="py-3 text-xs font-bold uppercase">{city.name}</TableCell><TableCell className="py-3 text-[10px] font-bold text-[#3b5998]">{city.code}</TableCell><TableCell className="py-3 text-right"><Button variant="ghost" size="icon" onClick={() => handleDeleteCity(city.id, city.name)} className="h-8 w-8 text-red-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></Button></TableCell></TableRow>
+                    ))}
+                  </TableBody>
+                </Table></CardContent>
               </Card>
             </div>
           </main>
