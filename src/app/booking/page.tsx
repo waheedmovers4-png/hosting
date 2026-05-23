@@ -80,7 +80,10 @@ export default function BookingPage() {
   };
 
   const handleSave = () => {
-    if (!user || !db) return;
+    if (!user || !db) {
+      toast({ title: "Auth Error", description: "You must be logged in to save.", variant: "destructive" });
+      return;
+    }
     if (!senderName || !receiverName || !destination) {
       toast({ title: "Error", description: "Fill required fields (Sender, Receiver, Destination)", variant: "destructive" });
       return;
@@ -110,9 +113,10 @@ export default function BookingPage() {
     const bookingsRef = collection(db, "bookings");
     addDoc(bookingsRef, bookingData)
       .then(() => {
-        toast({ title: "Success", description: "Booking saved permanently." });
+        toast({ title: "Success", description: "Booking saved permanently in database." });
         logAction("Save Booking", `Created Bilty for ${senderName}`);
         
+        // Reset form
         setSenderName("");
         setSenderPhone("");
         setSenderAddress("");
@@ -190,7 +194,7 @@ export default function BookingPage() {
           <main className="p-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
             <div className="xl:col-span-3 space-y-4">
               <Card className="border-none shadow-sm">
-                <CardHeader className="bg-[#3b5998] text-white py-2 px-4"><div className="flex items-center gap-2 text-sm font-bold">Booking Details</div></CardHeader>
+                <CardHeader className="bg-[#3b5998] text-white py-2 px-4"><div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider">Booking Details</div></CardHeader>
                 <CardContent className="p-4 space-y-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase text-muted-foreground">Customer Type</Label>
