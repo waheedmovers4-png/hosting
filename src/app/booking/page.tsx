@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -34,7 +33,9 @@ import {
   Save,
   Send,
   ArrowDownLeft,
-  Activity
+  Activity,
+  Phone,
+  CreditCard as IdCard
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -45,6 +46,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { useAuth, useFirestore, useUser } from "@/firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
@@ -228,7 +230,7 @@ export default function BookingPage() {
           </header>
           
           <main className="p-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
-            <div className="xl:col-span-4 space-y-4">
+            <div className="xl:col-span-3 space-y-4">
               <Card className="border-none shadow-sm overflow-hidden">
                 <CardHeader className="bg-[#3b5998] text-white py-2 px-4 flex flex-row items-center justify-between">
                   <div className="flex items-center gap-2 text-sm font-bold">
@@ -299,47 +301,90 @@ export default function BookingPage() {
               </Card>
             </div>
 
-            <div className="xl:col-span-4">
+            <div className="xl:col-span-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               <Card className="border-none shadow-sm overflow-hidden h-full">
-                <CardContent className="p-4 space-y-6">
-                  <div className="space-y-4">
-                    <h3 className="text-[#3b5998] font-bold text-sm border-b pb-2">Sender Details</h3>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Origin Branch</Label>
-                        <Select defaultValue="khicantt">
-                          <SelectTrigger className="text-xs h-9 bg-gray-50"><SelectValue placeholder="Khi Cantt" /></SelectTrigger>
-                          <SelectContent><SelectItem value="khicantt">Khi Cantt</SelectItem></SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Name</Label>
-                        <Input placeholder="Sender Name" className="text-xs h-9" />
+                <CardContent className="p-4 space-y-4">
+                  <h3 className="text-[#3b5998] font-bold text-sm border-b pb-2 flex items-center gap-2">
+                    <User className="w-4 h-4" /> Sender Details
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Origin Branch</Label>
+                      <Select defaultValue="khicantt">
+                        <SelectTrigger className="text-xs h-9 bg-gray-50"><SelectValue placeholder="Khi Cantt" /></SelectTrigger>
+                        <SelectContent><SelectItem value="khicantt">Khi Cantt</SelectItem></SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Sender Name</Label>
+                      <Input placeholder="Full Name" className="text-xs h-9" />
+                    </div>
+                    <div className="space-y-1 relative">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">CNIC Number</Label>
+                      <div className="relative">
+                        <IdCard className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input placeholder="42xxx-xxxxxxx-x" className="text-xs h-9 pl-9" />
                       </div>
                     </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Phone Number</Label>
+                      <div className="relative">
+                        <Phone className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input placeholder="03xx-xxxxxxx" className="text-xs h-9 pl-9" />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Address</Label>
+                      <Textarea placeholder="Full Address" className="text-xs min-h-[60px]" />
+                    </div>
                   </div>
+                </CardContent>
+              </Card>
 
-                  <div className="space-y-4 pt-4 border-t">
-                    <h3 className="text-[#3b5998] font-bold text-sm border-b pb-2">Receiver Details</h3>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Destination</Label>
-                        <Select>
-                          <SelectTrigger className="text-xs h-9 bg-gray-50"><SelectValue placeholder="Select City" /></SelectTrigger>
-                          <SelectContent><SelectItem value="lahore">Lahore</SelectItem></SelectContent>
-                        </Select>
+              <Card className="border-none shadow-sm overflow-hidden h-full">
+                <CardContent className="p-4 space-y-4">
+                  <h3 className="text-[#3b5998] font-bold text-sm border-b pb-2 flex items-center gap-2">
+                    <User className="w-4 h-4 text-orange-500" /> Receiver Details
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Destination</Label>
+                      <Select>
+                        <SelectTrigger className="text-xs h-9 bg-gray-50"><SelectValue placeholder="Select City" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="lahore">Lahore</SelectItem>
+                          <SelectItem value="islamabad">Islamabad</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Receiver Name</Label>
+                      <Input placeholder="Full Name" className="text-xs h-9" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">CNIC Number</Label>
+                      <div className="relative">
+                        <IdCard className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input placeholder="42xxx-xxxxxxx-x" className="text-xs h-9 pl-9" />
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Name</Label>
-                        <Input placeholder="Receiver Name" className="text-xs h-9" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Phone Number</Label>
+                      <div className="relative">
+                        <Phone className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input placeholder="03xx-xxxxxxx" className="text-xs h-9 pl-9" />
                       </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-semibold text-muted-foreground uppercase">Address</Label>
+                      <Textarea placeholder="Full Address" className="text-xs min-h-[60px]" />
                     </div>
                   </div>
                 </CardContent>
               </Card>
             </div>
 
-            <div className="xl:col-span-4">
+            <div className="xl:col-span-3">
               <Card className="border-none shadow-sm overflow-hidden h-full">
                 <CardHeader className="bg-[#3b5998] text-white py-2 px-4 flex flex-row items-center gap-2">
                   <Package className="w-4 h-4" />
@@ -356,12 +401,12 @@ export default function BookingPage() {
                     <Input placeholder="Item Detail" className="pl-9 text-xs h-9" />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-2">
+                  <div className="grid grid-cols-1 gap-2 pt-2">
                     <Button onClick={handleSave} className="h-9 bg-[#6366f1] hover:bg-[#6366f1]/90 text-white font-bold text-xs">
-                      <Save className="w-4 h-4 mr-2" /> Save
+                      <Save className="w-4 h-4 mr-2" /> Save Booking
                     </Button>
                     <Button onClick={() => logAction("Print")} className="h-9 bg-[#0ea5e9] hover:bg-[#0ea5e9]/90 text-white font-bold text-xs">
-                      <Printer className="w-4 h-4 mr-2" /> Save & Print
+                      <Printer className="w-4 h-4 mr-2" /> Save & Print Bilty
                     </Button>
                   </div>
                 </CardContent>
