@@ -49,7 +49,6 @@ import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
-import { cn } from "@/lib/utils";
 
 export default function BookingPage() {
   const { user } = useUser();
@@ -57,7 +56,7 @@ export default function BookingPage() {
   const auth = useAuth();
   const router = useRouter();
 
-  // State for all fields based on image
+  // Form State
   const [customerType, setCustomerType] = React.useState("walk-in");
   const [serviceType, setServiceType] = React.useState("");
   const [paymentMethod, setPaymentMethod] = React.useState("CASH");
@@ -192,7 +191,7 @@ export default function BookingPage() {
         <Sidebar variant="sidebar" className="border-none bg-[#3b5998] text-white">
           <SidebarHeader className="p-6 flex flex-col items-center gap-4">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
-              <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" data-ai-hint="company logo" />
+              <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" />
             </div>
             <span className="font-bold text-xl uppercase tracking-wider text-white">KHICANTT USER</span>
           </SidebarHeader>
@@ -270,20 +269,6 @@ export default function BookingPage() {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Reports</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
-                      <ClipboardList className="w-5 h-5" />
-                      <span>Reports</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
           </SidebarContent>
           <div className="mt-auto p-4 border-t border-white/10">
             <button onClick={handleSignOut} className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/10">
@@ -300,9 +285,7 @@ export default function BookingPage() {
           </header>
 
           <main className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {/* Left Column - Customer & Finance */}
             <div className="lg:col-span-3 space-y-4">
-              {/* Customer Section */}
               <Card className="border-none shadow-sm overflow-hidden rounded-md">
                 <CardHeader className="bg-[#4a6170] text-white py-2 px-4 flex flex-row items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
@@ -327,47 +310,43 @@ export default function BookingPage() {
                 </CardContent>
               </Card>
 
-              {/* Charges Section */}
               <Card className="border-none shadow-sm overflow-hidden rounded-md">
                 <CardHeader className="bg-[#6b8e6b] text-white py-2 px-4">
-                  <div className="text-xs font-bold uppercase tracking-wider">$ Charges (0)</div>
+                  <div className="text-xs font-bold uppercase tracking-wider">$ Charges</div>
                 </CardHeader>
                 <CardContent className="p-4 space-y-4">
                   <div className="flex items-center justify-between gap-4">
-                    <Label className="text-[10px] font-bold text-muted-foreground uppercase flex-1 leading-tight">Additional Charges (not visible to customer)</Label>
+                    <Label className="text-[10px] font-bold text-muted-foreground uppercase flex-1 leading-tight">Additional Charges</Label>
                     <Input value={additionalCharges} onChange={(e) => setAdditionalCharges(e.target.value)} className="w-24 h-8 text-right text-xs" />
                   </div>
                   <div className="flex items-center justify-between gap-4">
-                    <Label className="text-[10px] font-bold text-muted-foreground uppercase flex-1 leading-tight">PICKUP CHARGES (flat)</Label>
+                    <Label className="text-[10px] font-bold text-muted-foreground uppercase flex-1 leading-tight">PICKUP CHARGES</Label>
                     <Input value={pickupCharges} onChange={(e) => setPickupCharges(e.target.value)} className="w-24 h-8 text-right text-xs" />
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Expenses Section */}
               <Card className="border-none shadow-sm overflow-hidden rounded-md">
                 <CardHeader className="bg-[#5a7a5a] text-white py-2 px-4">
-                  <div className="text-xs font-bold uppercase tracking-wider">$ Expenses (0)</div>
+                  <div className="text-xs font-bold uppercase tracking-wider">$ Expenses</div>
                 </CardHeader>
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between gap-4">
-                    <Label className="text-[10px] font-bold text-muted-foreground uppercase flex-1 leading-tight">Builty Expense (flat)</Label>
+                    <Label className="text-[10px] font-bold text-muted-foreground uppercase flex-1 leading-tight">Builty Expense</Label>
                     <Input value={builtyExpense} onChange={(e) => setBuiltyExpense(e.target.value)} className="w-24 h-8 text-right text-xs" />
                   </div>
                 </CardContent>
               </Card>
             </div>
 
-            {/* Middle Column - Details */}
             <div className="lg:col-span-6 space-y-4">
               <Card className="border-none shadow-sm rounded-md bg-white">
                 <CardContent className="p-6 space-y-6">
-                  {/* Sender Details */}
                   <div className="space-y-4">
                     <h3 className="text-[#3b5998] font-bold text-xs uppercase tracking-widest border-b pb-2">Sender Details</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase text-muted-foreground">Select Origin</Label>
+                        <Label className="text-[10px] font-bold uppercase text-muted-foreground">Origin</Label>
                         <Select value={origin} onValueChange={setOrigin}>
                           <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Karachi" /></SelectTrigger>
                           <SelectContent>
@@ -377,7 +356,7 @@ export default function BookingPage() {
                         </Select>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase text-muted-foreground">Origin Branch</Label>
+                        <Label className="text-[10px] font-bold uppercase text-muted-foreground">Branch</Label>
                         <Select value={originBranch} onValueChange={setOriginBranch}>
                           <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Khi Cantt" /></SelectTrigger>
                           <SelectContent><SelectItem value="Khi Cantt">Khi Cantt</SelectItem></SelectContent>
@@ -395,12 +374,11 @@ export default function BookingPage() {
                     <div className="space-y-1"><Label className="text-[10px] font-bold uppercase text-muted-foreground">Address</Label><Input value={senderAddress} onChange={(e) => setSenderAddress(e.target.value)} placeholder="Address" className="h-9 text-xs" /></div>
                   </div>
 
-                  {/* Receiver Details */}
                   <div className="space-y-4 pt-4 border-t">
                     <h3 className="text-[#3b5998] font-bold text-xs uppercase tracking-widest border-b pb-2">Receiver Details</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase text-muted-foreground">Select Destination</Label>
+                        <Label className="text-[10px] font-bold uppercase text-muted-foreground">Destination</Label>
                         <Select value={destination} onValueChange={setDestination}>
                           <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Select Destination" /></SelectTrigger>
                           <SelectContent>
@@ -409,7 +387,7 @@ export default function BookingPage() {
                         </Select>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[10px] font-bold uppercase text-muted-foreground">Receiver Branch</Label>
+                        <Label className="text-[10px] font-bold uppercase text-muted-foreground">Branch</Label>
                         <Select value={receiverBranch} onValueChange={setReceiverBranch}>
                           <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Select Branch" /></SelectTrigger>
                           <SelectContent><SelectItem value="General">General</SelectItem></SelectContent>
@@ -430,28 +408,27 @@ export default function BookingPage() {
               </Card>
             </div>
 
-            {/* Right Column - Items & Summary */}
             <div className="lg:col-span-3 space-y-4">
               <Card className="border-none shadow-sm overflow-hidden rounded-md flex flex-col h-full">
                 <CardHeader className="bg-[#4a90e2] text-white py-2 px-4 flex flex-row items-center gap-2">
                   <ClipboardList className="w-4 h-4" />
-                  <div className="text-xs font-bold uppercase tracking-wider">Item Details (0)</div>
+                  <div className="text-xs font-bold uppercase tracking-wider">Item Details</div>
                 </CardHeader>
                 <CardContent className="p-4 space-y-3 flex-1">
-                  <Select productType={productType} onValueChange={setProductType}><SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Select Product Type" /></SelectTrigger><SelectContent><SelectItem value="General">General Parcel</SelectItem></SelectContent></Select>
+                  <Select value={productType} onValueChange={setProductType}><SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Product Type" /></SelectTrigger><SelectContent><SelectItem value="General">General Parcel</SelectItem></SelectContent></Select>
                   <Input value={itemDetail} onChange={(e) => setItemDetail(e.target.value)} placeholder="Item Detail" className="h-9 text-xs" />
                   <Input value={specialInstruction} onChange={(e) => setSpecialInstruction(e.target.value)} placeholder="Special Instruction" className="h-9 text-xs" />
                   <div className="space-y-1 pt-1">
                     <Label className="text-[9px] uppercase font-bold text-muted-foreground">Item Value</Label>
-                    <Input value={itemValue} onChange={(e) => setItemValue(e.target.value)} placeholder="Item Value" className="h-9 text-xs" />
+                    <Input value={itemValue} onChange={(e) => setItemValue(e.target.value)} placeholder="Value" className="h-9 text-xs" />
                   </div>
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="space-y-1"><Label className="text-[9px] uppercase font-bold text-muted-foreground">Length (cm)</Label><Input value={length} onChange={(e) => setLength(e.target.value)} className="h-8 text-xs" /></div>
-                    <div className="space-y-1"><Label className="text-[9px] uppercase font-bold text-muted-foreground">Width (cm)</Label><Input value={width} onChange={(e) => setWidth(e.target.value)} className="h-8 text-xs" /></div>
-                    <div className="space-y-1"><Label className="text-[9px] uppercase font-bold text-muted-foreground">Height (cm)</Label><Input value={height} onChange={(e) => setHeight(e.target.value)} className="h-8 text-xs" /></div>
+                    <div className="space-y-1"><Label className="text-[9px] uppercase font-bold text-muted-foreground">Length</Label><Input value={length} onChange={(e) => setLength(e.target.value)} className="h-8 text-xs" /></div>
+                    <div className="space-y-1"><Label className="text-[9px] uppercase font-bold text-muted-foreground">Width</Label><Input value={width} onChange={(e) => setWidth(e.target.value)} className="h-8 text-xs" /></div>
+                    <div className="space-y-1"><Label className="text-[9px] uppercase font-bold text-muted-foreground">Height</Label><Input value={height} onChange={(e) => setHeight(e.target.value)} className="h-8 text-xs" /></div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="space-y-1"><Label className="text-[9px] uppercase font-bold text-muted-foreground">Weight (Kg)</Label><Input value={weight} onChange={(e) => setWeight(e.target.value)} className="h-8 text-xs" /></div>
+                    <div className="space-y-1"><Label className="text-[9px] uppercase font-bold text-muted-foreground">Weight</Label><Input value={weight} onChange={(e) => setWeight(e.target.value)} className="h-8 text-xs" /></div>
                     <div className="space-y-1"><Label className="text-[9px] uppercase font-bold text-muted-foreground">Pieces</Label><Input value={pieces} onChange={(e) => setPieces(e.target.value)} className="h-8 text-xs" /></div>
                   </div>
 
@@ -463,24 +440,20 @@ export default function BookingPage() {
                     <Button className="w-full mt-3 h-8 bg-[#48bb78] hover:bg-[#38a169] text-white text-[10px] font-bold uppercase tracking-widest"><PlusCircle className="w-3 h-3 mr-1" /> Add Item</Button>
                   </div>
 
-                  {/* Summary Table */}
                   <div className="mt-4 overflow-hidden rounded border text-[10px] uppercase font-bold">
                     <div className="bg-[#1a202c] text-white p-2 grid grid-cols-2"><span>Item</span><span className="text-right">Amount</span></div>
-                    <div className="bg-[#2d3748] text-white p-2 grid grid-cols-2 border-t border-[#4a5568]"><span>Delivery Charges</span><span className="text-right">0</span></div>
-                    <div className="bg-[#008080] text-white p-2 grid grid-cols-2 border-t border-[#4a5568]"><span>Special Charges</span><span className="text-right">0</span></div>
-                    <div className="bg-[#008080] text-white p-2 grid grid-cols-2 border-t border-[#4a5568]"><span>Special Expense</span><span className="text-right">0</span></div>
+                    <div className="bg-[#2d3748] text-white p-2 grid grid-cols-2 border-t border-[#4a5568]"><span>Delivery</span><span className="text-right">0</span></div>
                     <div className="bg-white p-2 grid grid-cols-2 border-t text-gray-700"><span>Discount</span><Input value={discount} onChange={(e) => setDiscount(e.target.value)} className="h-5 text-right p-1 text-[10px]" /></div>
-                    <div className="bg-white p-2 grid grid-cols-2 border-t text-gray-700"><span>Sale Tax (0.00)</span><Input value={saleTax} onChange={(e) => setSaleTax(e.target.value)} className="h-5 text-right p-1 text-[10px]" /></div>
-                    <div className="bg-[#1a202c] text-white p-2 grid grid-cols-2 border-t font-bold text-xs uppercase"><span>Total Amount</span><span className="text-right">0</span></div>
+                    <div className="bg-white p-2 grid grid-cols-2 border-t text-gray-700"><span>Sale Tax</span><Input value={saleTax} onChange={(e) => setSaleTax(e.target.value)} className="h-5 text-right p-1 text-[10px]" /></div>
+                    <div className="bg-[#1a202c] text-white p-2 grid grid-cols-2 border-t font-bold text-xs uppercase"><span>Total</span><span className="text-right">0</span></div>
                   </div>
 
-                  {/* Action Buttons */}
                   <div className="flex gap-2 pt-2">
                     <Button onClick={() => handleSave(false)} disabled={isSaving} className="flex-1 h-9 bg-[#667eea] hover:bg-[#5a67d8] text-white font-bold text-[10px] uppercase tracking-widest">
                       {isSaving ? "..." : "Save"}
                     </Button>
                     <Button onClick={() => handleSave(true)} disabled={isSaving} className="flex-1 h-9 bg-[#38b2ac] hover:bg-[#319795] text-white font-bold text-[10px] uppercase tracking-widest">
-                      Save & Print
+                      Print
                     </Button>
                   </div>
                 </CardContent>

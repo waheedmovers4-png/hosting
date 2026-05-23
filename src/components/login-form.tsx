@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
-import { ShieldCheck, ArrowRight, Loader2, UserPlus } from "lucide-react";
+import { ShieldCheck, Loader2 } from "lucide-react";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { useAuth, useFirestore } from "@/firebase";
 import { doc, setDoc, serverTimestamp, getDoc } from "firebase/firestore";
@@ -42,6 +42,14 @@ export function LoginForm() {
   const auth = useAuth();
   const db = useFirestore();
 
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
   React.useEffect(() => {
     setMounted(true);
   }, []);
@@ -51,19 +59,17 @@ export function LoginForm() {
       const userRef = doc(db, "systemUsers", userId);
       const userSnap = await getDoc(userRef);
 
-      // Agar user Firestore mein nahi hai, toh create karein
       if (!userSnap.exists()) {
         await setDoc(userRef, {
           name: email.split('@')[0].toUpperCase(),
           email: email,
-          role: "ADMIN", // Default role
-          branch: "KHI-CANTT", // Default branch
+          role: "ADMIN",
+          branch: "KHI-CANTT",
           password: password || "********", 
           createdAt: serverTimestamp(),
           lastLogin: serverTimestamp(),
         }, { merge: true });
       } else {
-        // Sirf login time update karein
         await setDoc(userRef, { lastLogin: serverTimestamp() }, { merge: true });
       }
     } catch (e) {
@@ -72,7 +78,7 @@ export function LoginForm() {
   };
 
   const recordSession = async (userId: string, email: string) => {
-    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    const isMobile = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     const deviceType = isMobile ? 'Mobile' : 'Desktop';
     const sessionId = `${userId}_${deviceType}`;
     
@@ -80,7 +86,7 @@ export function LoginForm() {
       await setDoc(doc(db, "userSessions", sessionId), {
         userId,
         email,
-        device: `${deviceType} (${navigator.platform})`,
+        device: `${deviceType} (${typeof navigator !== 'undefined' ? navigator.platform : 'Unknown'})`,
         lastActive: serverTimestamp(),
         status: 'online',
       }, { merge: true });
@@ -98,7 +104,7 @@ export function LoginForm() {
         await recordSession(userCredential.user.uid, values.email);
         toast({
           title: "Account Created",
-          description: "Welcome to cargo portal! Your account is now synced with the database.",
+          description: "Welcome! Your account is now synced with the database.",
         });
       } else {
         const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
