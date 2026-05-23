@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -45,6 +44,8 @@ import { collection, addDoc, serverTimestamp, query, orderBy, deleteDoc, doc } f
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function CityManagementPage() {
   const db = useFirestore();
@@ -55,22 +56,31 @@ export default function CityManagementPage() {
   const [cityName, setCityName] = React.useState("");
   const [cityCode, setCityCode] = React.useState("");
   const [isAdding, setIsAdding] = React.useState(false);
+  const [ipAddress, setIpAddress] = React.useState("Detecting...");
+
+  React.useEffect(() => {
+    fetch('https://api.ipify.org?format=json')
+      .then(res => res.json())
+      .then(data => setIpAddress(data.ip))
+      .catch(() => setIpAddress("Unknown"));
+  }, []);
 
   const citiesQuery = React.useMemo(() => {
+    if (!db) return null;
     return query(collection(db, "cities"), orderBy("name", "asc"));
   }, [db]);
 
   const { data: cities, loading: loadingCities } = useCollection(citiesQuery);
 
   const logAction = async (actionName: string, detailText?: string) => {
-    if (!user) return;
+    if (!user || !db) return;
     addDoc(collection(db, "userActivity"), {
       userId: user.uid,
       userName: user.email || user.uid,
       action: detailText ? "ACTION" : "NAVIGATED",
       details: detailText || `Clicked: ${actionName}`,
       device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
-      ip: "Detecting...",
+      ip: ipAddress,
       timestamp: serverTimestamp(),
     });
   };
@@ -83,28 +93,48 @@ export default function CityManagementPage() {
     }
     
     setIsAdding(true);
-    try {
-      addDoc(collection(db, "cities"), {
-        name: cityName.toUpperCase(),
-        code: cityCode.toUpperCase(),
-        addedAt: serverTimestamp(),
+    const cityData = {
+      name: cityName.toUpperCase().trim(),
+      code: cityCode.toUpperCase().trim(),
+      addedAt: serverTimestamp(),
+    };
+
+    const citiesRef = collection(db, "cities");
+    
+    addDoc(citiesRef, cityData)
+      .then(() => {
+        logAction("Add City", `Added new city: ${cityName}`);
+        setCityName("");
+        setCityCode("");
+        toast({ title: "Success", description: "City added permanently in database." });
+        setIsAdding(false);
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: citiesRef.path,
+          operation: 'create',
+          requestResourceData: cityData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        setIsAdding(false);
       });
-      
-      logAction("Add City", `Added new city: ${cityName}`);
-      setCityName("");
-      setCityCode("");
-      toast({ title: "Success", description: "City added successfully" });
-    } catch (error) {
-      toast({ title: "Error", description: "Failed to add city", variant: "destructive" });
-    } finally {
-      setIsAdding(false);
-    }
   };
 
   const handleDeleteCity = (cityId: string, name: string) => {
-    deleteDoc(doc(db, "cities", cityId));
-    logAction("Delete City", `Deleted city: ${name}`);
-    toast({ title: "Deleted", description: "City has been removed" });
+    if (!db) return;
+    const docRef = doc(db, "cities", cityId);
+    deleteDoc(docRef)
+      .then(() => {
+        logAction("Delete City", `Deleted city: ${name}`);
+        toast({ title: "Deleted", description: "City has been removed" });
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: docRef.path,
+          operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
   };
 
   const handleSignOut = async () => {
@@ -160,32 +190,6 @@ export default function CityManagementPage() {
             </SidebarGroup>
 
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Assignment</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Manifest")} className="text-white hover:bg-white/10">
-                      <Inbox className="w-5 h-5" />
-                      <span>Manifest</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("De-Manifest")} className="text-white hover:bg-white/10">
-                      <ArrowDownLeft className="w-5 h-5" />
-                      <span>De-Manifest</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Dispatch")} className="text-white hover:bg-white/10">
-                      <Send className="w-5 h-5" />
-                      <span>Dispatch</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
@@ -211,20 +215,6 @@ export default function CityManagementPage() {
                         <Activity className="w-5 h-5" />
                         <span>User Activity</span>
                       </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Reports</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Reports")} className="text-white hover:bg-white/10">
-                      <FileText className="w-5 h-5" />
-                      <span>Report</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
@@ -287,7 +277,7 @@ export default function CityManagementPage() {
                       disabled={isAdding} 
                       className="w-full bg-[#a3d133] hover:bg-[#8eb72a] text-[#3b5998] font-bold h-10 text-xs uppercase"
                     >
-                      {isAdding ? "Adding..." : "Add City"}
+                      {isAdding ? "Adding..." : "Add City Permanent"}
                     </Button>
                   </form>
                 </CardContent>
@@ -318,10 +308,10 @@ export default function CityManagementPage() {
                     <TableBody>
                       {loadingCities ? (
                         <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">Loading cities...</TableCell></TableRow>
-                      ) : cities?.length === 0 ? (
+                      ) : !cities || cities.length === 0 ? (
                         <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">No cities registered yet.</TableCell></TableRow>
                       ) : (
-                        cities?.map((city: any, index: number) => (
+                        cities.map((city: any, index: number) => (
                           <TableRow key={city.id} className="hover:bg-gray-50 transition-colors">
                             <TableCell className="text-center text-[10px] font-bold text-muted-foreground">{index + 1}</TableCell>
                             <TableCell className="py-3">
@@ -333,7 +323,7 @@ export default function CityManagementPage() {
                               </span>
                             </TableCell>
                             <TableCell className="py-3 text-[10px] text-muted-foreground">
-                              {city.addedAt?.toDate().toLocaleDateString()}
+                              {city.addedAt?.toDate().toLocaleDateString() || "Saving..."}
                             </TableCell>
                             <TableCell className="py-3 text-right">
                               <Button 
