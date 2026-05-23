@@ -18,31 +18,29 @@ import {
 } from "@/components/ui/sidebar";
 import { 
   LayoutDashboard, 
-  Eye, 
-  Inbox, 
   Users, 
-  FileText, 
   Plus,
   LogOut,
-  Bell,
-  Map,
-  CreditCard,
-  Send,
-  ArrowDownLeft,
   Activity,
-  Search,
   Smartphone,
   Laptop,
   Clock,
-  User
+  User,
+  MousePointer2,
+  Eye,
+  Inbox,
+  ArrowDownLeft,
+  Send,
+  CreditCard,
+  Map,
+  FileText
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
-import { useAuth, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, limit } from "firebase/firestore";
+import { useAuth, useFirestore, useCollection, useUser } from "@/firebase";
+import { collection, query, orderBy, limit, addDoc, serverTimestamp } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -50,10 +48,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export default function ActivityPage() {
   const db = useFirestore();
   const auth = useAuth();
+  const { user } = useUser();
   const router = useRouter();
 
   const activityQuery = React.useMemo(() => {
-    return query(collection(db, "userActivity"), orderBy("timestamp", "desc"), limit(50));
+    return query(collection(db, "userActivity"), orderBy("timestamp", "desc"), limit(100));
   }, [db]);
 
   const sessionsQuery = React.useMemo(() => {
@@ -63,6 +62,17 @@ export default function ActivityPage() {
   const { data: activities, loading: loadingActivities } = useCollection(activityQuery);
   const { data: sessions, loading: loadingSessions } = useCollection(sessionsQuery);
 
+  const logAction = async (actionName: string) => {
+    if (!user) return;
+    addDoc(collection(db, "userActivity"), {
+      userId: user.uid,
+      userName: user.email || user.uid,
+      action: "NAVIGATED",
+      details: `Clicked: ${actionName}`,
+      timestamp: serverTimestamp(),
+    });
+  };
+
   const handleSignOut = async () => {
     await signOut(auth);
     router.push("/");
@@ -71,7 +81,6 @@ export default function ActivityPage() {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-[#f0f2f5]">
-        {/* Sidebar */}
         <Sidebar variant="sidebar" className="border-none bg-[#3b5998] text-white">
           <SidebarHeader className="p-6 flex flex-col items-center gap-4 border-none">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
@@ -91,7 +100,7 @@ export default function ActivityPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <Link href="/dashboard">
+                    <Link href="/dashboard" onClick={() => logAction("Dashboard")}>
                       <SidebarMenuButton className="text-white hover:bg-white/10">
                         <LayoutDashboard className="w-5 h-5" />
                         <span>Dashboard</span>
@@ -99,12 +108,44 @@ export default function ActivityPage() {
                     </Link>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/booking">
+                    <Link href="/booking" onClick={() => logAction("New Booking")}>
                       <SidebarMenuButton className="text-white hover:bg-white/10">
                         <Plus className="w-5 h-5" />
                         <span>New Booking</span>
                       </SidebarMenuButton>
                     </Link>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => logAction("View All Booking")} className="text-white hover:bg-white/10">
+                      <Eye className="w-5 h-5" />
+                      <span>View All Booking</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Assignment</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => logAction("Manifest")} className="text-white hover:bg-white/10">
+                      <Inbox className="w-5 h-5" />
+                      <span>Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => logAction("De-Manifest")} className="text-white hover:bg-white/10">
+                      <ArrowDownLeft className="w-5 h-5" />
+                      <span>De-Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => logAction("Dispatch")} className="text-white hover:bg-white/10">
+                      <Send className="w-5 h-5" />
+                      <span>Dispatch</span>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -115,15 +156,43 @@ export default function ActivityPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton onClick={() => logAction("User Management")} className="text-white hover:bg-white/10">
                       <Users className="w-5 h-5" />
                       <span>User Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-l-full rounded-r-none ml-2">
-                      <Activity className="w-5 h-5" />
-                      <span>User Activity</span>
+                    <SidebarMenuButton onClick={() => logAction("Account Management")} className="text-white hover:bg-white/10">
+                      <CreditCard className="w-5 h-5" />
+                      <span>Account Management</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => logAction("City Management")} className="text-white hover:bg-white/10">
+                      <Map className="w-5 h-5" />
+                      <span>City Management</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <Link href="/activity" onClick={() => logAction("User Activity")}>
+                      <SidebarMenuButton isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-l-full rounded-r-none ml-2">
+                        <Activity className="w-5 h-5" />
+                        <span>User Activity</span>
+                      </SidebarMenuButton>
+                    </Link>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Reports</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => logAction("Reports")} className="text-white hover:bg-white/10">
+                      <FileText className="w-5 h-5" />
+                      <span>Report</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
@@ -151,52 +220,53 @@ export default function ActivityPage() {
             <Tabs defaultValue="activity" className="space-y-6">
               <TabsList className="bg-white border">
                 <TabsTrigger value="activity" className="data-[state=active]:bg-[#3b5998] data-[state=active]:text-white">
-                  <Activity className="w-4 h-4 mr-2" /> Activity Feed
+                  <Activity className="w-4 h-4 mr-2" /> Live User Feed
                 </TabsTrigger>
                 <TabsTrigger value="devices" className="data-[state=active]:bg-[#3b5998] data-[state=active]:text-white">
-                  <Smartphone className="w-4 h-4 mr-2" /> Active Devices
+                  <Smartphone className="w-4 h-4 mr-2" /> Connected Devices
                 </TabsTrigger>
               </TabsList>
 
               <TabsContent value="activity">
                 <Card className="border-none shadow-sm">
                   <CardHeader className="bg-gray-50 border-b">
-                    <CardTitle className="text-sm font-bold text-gray-700 uppercase tracking-wider">Recent System Activity</CardTitle>
+                    <CardTitle className="text-sm font-bold text-gray-700 uppercase tracking-wider">Real-time Action Log</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0">
                     <Table>
                       <TableHeader>
                         <TableRow className="bg-gray-50/50">
-                          <TableHead className="text-[10px] font-bold uppercase">User</TableHead>
-                          <TableHead className="text-[10px] font-bold uppercase">Action</TableHead>
-                          <TableHead className="text-[10px] font-bold uppercase">Details</TableHead>
-                          <TableHead className="text-[10px] font-bold uppercase">Time</TableHead>
+                          <TableHead className="text-[10px] font-bold uppercase">User Account</TableHead>
+                          <TableHead className="text-[10px] font-bold uppercase">Last Click/Action</TableHead>
+                          <TableHead className="text-[10px] font-bold uppercase">Timestamp</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {loadingActivities ? (
-                          <TableRow><TableCell colSpan={4} className="text-center py-8 text-xs italic">Loading activities...</TableCell></TableRow>
+                          <TableRow><TableCell colSpan={3} className="text-center py-8 text-xs italic">Watching live...</TableCell></TableRow>
                         ) : activities?.length === 0 ? (
-                          <TableRow><TableCell colSpan={4} className="text-center py-8 text-xs italic">No activity recorded yet.</TableCell></TableRow>
+                          <TableRow><TableCell colSpan={3} className="text-center py-8 text-xs italic">No activity yet.</TableCell></TableRow>
                         ) : (
                           activities?.map((act: any) => (
                             <TableRow key={act.id} className="hover:bg-gray-50 transition-colors">
                               <TableCell className="py-3">
                                 <div className="flex items-center gap-2">
-                                  <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center">
-                                    <User className="w-3 h-3 text-blue-600" />
+                                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <User className="w-4 h-4 text-primary" />
                                   </div>
                                   <span className="text-xs font-semibold">{act.userName}</span>
                                 </div>
                               </TableCell>
                               <TableCell className="py-3">
-                                <span className="px-2 py-1 rounded bg-green-100 text-green-700 text-[10px] font-bold uppercase">{act.action}</span>
+                                <div className="flex items-center gap-2">
+                                  <MousePointer2 className="w-3 h-3 text-orange-500" />
+                                  <span className="text-xs text-gray-700 font-medium">{act.details}</span>
+                                </div>
                               </TableCell>
-                              <TableCell className="py-3 text-xs text-muted-foreground">{act.details}</TableCell>
                               <TableCell className="py-3 text-xs text-muted-foreground">
                                 <div className="flex items-center gap-1">
                                   <Clock className="w-3 h-3" />
-                                  {act.timestamp?.toDate().toLocaleString() || "Just now"}
+                                  {act.timestamp?.toDate().toLocaleString() || "Syncing..."}
                                 </div>
                               </TableCell>
                             </TableRow>
@@ -211,9 +281,9 @@ export default function ActivityPage() {
               <TabsContent value="devices">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {loadingSessions ? (
-                    <p className="text-sm italic">Loading active devices...</p>
+                    <p className="text-sm italic">Scanning network...</p>
                   ) : sessions?.length === 0 ? (
-                    <p className="text-sm italic">No active sessions found.</p>
+                    <p className="text-sm italic">No active sessions.</p>
                   ) : (
                     sessions?.map((session: any) => (
                       <Card key={session.id} className="border-none shadow-sm hover:shadow-md transition-shadow">
@@ -228,7 +298,7 @@ export default function ActivityPage() {
                               <div className={`w-2 h-2 rounded-full ${session.status === 'online' ? 'bg-green-500' : 'bg-gray-400'}`}></div>
                               <span className="text-[10px] font-bold text-gray-500 uppercase">{session.status}</span>
                             </div>
-                            <p className="text-[9px] text-muted-foreground pt-1 italic">Last Active: {session.lastActive?.toDate().toLocaleString()}</p>
+                            <p className="text-[9px] text-muted-foreground pt-1 italic">Last Pulse: {session.lastActive?.toDate().toLocaleString()}</p>
                           </div>
                         </CardContent>
                       </Card>

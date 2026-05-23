@@ -36,13 +36,27 @@ import Link from "next/link";
 import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useAuth } from "@/firebase";
+import { useAuth, useUser, useFirestore } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 
 export default function DashboardPage() {
   const auth = useAuth();
+  const { user } = useUser();
+  const db = useFirestore();
   const router = useRouter();
+
+  const logAction = async (actionName: string) => {
+    if (!user) return;
+    addDoc(collection(db, "userActivity"), {
+      userId: user.uid,
+      userName: user.email || user.uid,
+      action: "NAVIGATED",
+      details: `Clicked: ${actionName}`,
+      timestamp: serverTimestamp(),
+    });
+  };
 
   const handleSignOut = async () => {
     await signOut(auth);
@@ -78,7 +92,7 @@ export default function DashboardPage() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/booking" className="w-full">
+                    <Link href="/booking" onClick={() => logAction("New Booking")} className="w-full">
                       <SidebarMenuButton className="text-white hover:bg-white/10">
                         <Plus className="w-5 h-5" />
                         <span>New Booking</span>
@@ -86,7 +100,7 @@ export default function DashboardPage() {
                     </Link>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton onClick={() => logAction("View All Booking")} className="text-white hover:bg-white/10">
                       <Eye className="w-5 h-5" />
                       <span>View All Booking</span>
                     </SidebarMenuButton>
@@ -100,19 +114,19 @@ export default function DashboardPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton onClick={() => logAction("Manifest")} className="text-white hover:bg-white/10">
                       <Inbox className="w-5 h-5" />
                       <span>Manifest</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton onClick={() => logAction("De-Manifest")} className="text-white hover:bg-white/10">
                       <ArrowDownLeft className="w-5 h-5" />
                       <span>De-Manifest</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton onClick={() => logAction("Dispatch")} className="text-white hover:bg-white/10">
                       <Send className="w-5 h-5" />
                       <span>Dispatch</span>
                     </SidebarMenuButton>
@@ -126,25 +140,25 @@ export default function DashboardPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton onClick={() => logAction("User Management")} className="text-white hover:bg-white/10">
                       <Users className="w-5 h-5" />
                       <span>User Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton onClick={() => logAction("Account Management")} className="text-white hover:bg-white/10">
                       <CreditCard className="w-5 h-5" />
                       <span>Account Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton onClick={() => logAction("City Management")} className="text-white hover:bg-white/10">
                       <Map className="w-5 h-5" />
                       <span>City Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <Link href="/activity">
+                    <Link href="/activity" onClick={() => logAction("User Activity")}>
                       <SidebarMenuButton className="text-white hover:bg-white/10">
                         <Activity className="w-5 h-5" />
                         <span>User Activity</span>
@@ -160,7 +174,7 @@ export default function DashboardPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                    <SidebarMenuButton onClick={() => logAction("Reports")} className="text-white hover:bg-white/10">
                       <FileText className="w-5 h-5" />
                       <span>Report</span>
                     </SidebarMenuButton>
