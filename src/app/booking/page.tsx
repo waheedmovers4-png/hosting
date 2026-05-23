@@ -261,9 +261,12 @@ export default function BookingPage() {
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
                       <div className="bg-red-100 p-2 rounded"><Users className="w-4 h-4 text-red-500" /></div>
-                      <Select>
+                      <Select defaultValue="walk-in-customer">
                         <SelectTrigger className="text-xs h-9"><SelectValue placeholder="Select Customer" /></SelectTrigger>
-                        <SelectContent><SelectItem value="c1">Customer A</SelectItem></SelectContent>
+                        <SelectContent>
+                          <SelectItem value="walk-in-customer">WALK IN CUSTOMER</SelectItem>
+                          <SelectItem value="c1">Corporate Client A</SelectItem>
+                        </SelectContent>
                       </Select>
                     </div>
                     <div className="flex items-center gap-2">
@@ -276,8 +279,11 @@ export default function BookingPage() {
                     <div className="flex items-center gap-2">
                       <div className="bg-blue-100 p-2 rounded"><CreditCard className="w-4 h-4 text-blue-500" /></div>
                       <Select defaultValue="cash">
-                        <SelectTrigger className="text-xs h-9"><SelectValue placeholder="Cash" /></SelectTrigger>
-                        <SelectContent><SelectItem value="cash">Cash</SelectItem></SelectContent>
+                        <SelectTrigger className="text-xs h-9"><SelectValue placeholder="Select Payment" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="cash">CASH</SelectItem>
+                          <SelectItem value="to-pay">TO PAY</SelectItem>
+                        </SelectContent>
                       </Select>
                     </div>
                   </div>
@@ -536,4 +542,3 @@ export default function BookingPage() {
     </SidebarProvider>
   );
 }
-
