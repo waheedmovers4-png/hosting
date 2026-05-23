@@ -1,4 +1,3 @@
-
 import { DashboardContent } from "@/components/dashboard-content";
 import { 
   SidebarProvider, 
@@ -17,16 +16,16 @@ import {
 import { 
   LayoutDashboard, 
   Eye, 
-  ShoppingCart, 
   Inbox, 
-  CheckCircle, 
   Users, 
   FileText, 
-  Briefcase,
   Plus,
   LogOut,
   Bell,
-  Map
+  Map,
+  CreditCard,
+  Send,
+  ArrowDownLeft
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -62,15 +61,17 @@ export default function DashboardPage() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="text-white hover:bg-white/10">
-                      <Eye className="w-5 h-5" />
-                      <span>View All Orders</span>
-                    </SidebarMenuButton>
+                    <Link href="/booking" className="w-full">
+                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                        <Plus className="w-5 h-5" />
+                        <span>New Booking</span>
+                      </SidebarMenuButton>
+                    </Link>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
-                      <ShoppingCart className="w-5 h-5" />
-                      <span>My Branch Orders</span>
+                      <Eye className="w-5 h-5" />
+                      <span>View All Booking</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
@@ -83,68 +84,42 @@ export default function DashboardPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <Link href="/booking" className="w-full">
-                      <SidebarMenuButton className="text-white hover:bg-white/10">
-                        <Plus className="w-5 h-5" />
-                        <span>New Booking</span>
-                      </SidebarMenuButton>
-                    </Link>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <div className="flex items-center justify-between w-full pr-4 group">
-                      <SidebarMenuButton className="text-white hover:bg-white/10 flex-1">
-                        <Inbox className="w-5 h-5" />
-                        <span>Manifest</span>
-                      </SidebarMenuButton>
-                      <div className="flex gap-2 opacity-80">
-                        <Eye className="w-3 h-3 cursor-pointer hover:text-[#a3d133]" />
-                        <Plus className="w-3 h-3 cursor-pointer hover:text-[#a3d133]" />
-                      </div>
-                    </div>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <div className="flex items-center justify-between w-full pr-4 group">
-                      <SidebarMenuButton className="text-white hover:bg-white/10 flex-1">
-                        <Inbox className="w-5 h-5" />
-                        <span>De-Manifest</span>
-                      </SidebarMenuButton>
-                      <div className="flex gap-2 opacity-80">
-                        <Eye className="w-3 h-3 cursor-pointer hover:text-[#a3d133]" />
-                        <Plus className="w-3 h-3 cursor-pointer hover:text-[#a3d133]" />
-                      </div>
-                    </div>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
-                      <ShoppingCart className="w-5 h-5" />
-                      <span>Delivery</span>
+                      <Inbox className="w-5 h-5" />
+                      <span>Manifest</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
-                      <CheckCircle className="w-5 h-5" />
-                      <span>Manual Status Update</span>
+                      <ArrowDownLeft className="w-5 h-5" />
+                      <span>De-Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Send className="w-5 h-5" />
+                      <span>Dispatch</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
 
-            {/* Account Section */}
+            {/* Management Section */}
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Account</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
                       <Users className="w-5 h-5" />
-                      <span>Business Accounts</span>
+                      <span>User Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
-                      <FileText className="w-5 h-5" />
-                      <span>Invoice To Customer</span>
+                      <CreditCard className="w-5 h-5" />
+                      <span>Account Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
@@ -164,8 +139,8 @@ export default function DashboardPage() {
                 <SidebarMenu>
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
-                      <Briefcase className="w-5 h-5" />
-                      <span>Daily Reports</span>
+                      <FileText className="w-5 h-5" />
+                      <span>Report</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
