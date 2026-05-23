@@ -19,16 +19,9 @@ import {
 } from "@/components/ui/sidebar";
 import { 
   LayoutDashboard, 
-  Eye, 
-  Inbox, 
-  FileText, 
   Plus,
   LogOut,
-  CreditCard,
-  Send,
-  ArrowDownLeft,
-  Search,
-  Activity
+  Search
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -60,7 +53,7 @@ export default function DashboardPage() {
       userName: user.email || user.uid,
       action: "NAVIGATED",
       details: `Clicked: ${actionName}`,
-      device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
+      device: `${navigator.platform}`,
       ip: ipAddress,
       timestamp: serverTimestamp(),
     });
@@ -82,6 +75,7 @@ export default function DashboardPage() {
                 alt="Logo" 
                 fill 
                 className="object-cover"
+                data-ai-hint="company logo"
               />
             </div>
             <span className="font-bold text-xl tracking-wide uppercase text-white">KHICANTT USER</span>
@@ -89,11 +83,11 @@ export default function DashboardPage() {
           
           <SidebarContent className="px-2">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1">Main</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Main</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-l-full rounded-r-none ml-2">
+                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-md">
                       <LayoutDashboard className="w-5 h-5" />
                       <span className="font-medium">Dashboard</span>
                     </SidebarMenuButton>
@@ -104,74 +98,6 @@ export default function DashboardPage() {
                         <Plus className="w-5 h-5" />
                         <span>New Booking</span>
                       </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("View All Booking")} className="text-white hover:bg-white/10">
-                      <Eye className="w-5 h-5" />
-                      <span>View All Booking</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Assignment</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Manifest")} className="text-white hover:bg-white/10">
-                      <Inbox className="w-5 h-5" />
-                      <span>Manifest</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("De-Manifest")} className="text-white hover:bg-white/10">
-                      <ArrowDownLeft className="w-5 h-5" />
-                      <span>De-Manifest</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Dispatch")} className="text-white hover:bg-white/10">
-                      <Send className="w-5 h-5" />
-                      <span>Dispatch</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Account Management")} className="text-white hover:bg-white/10">
-                      <CreditCard className="w-5 h-5" />
-                      <span>Account Management</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/activity" onClick={() => logAction("User Activity")}>
-                        <Activity className="w-5 h-5" />
-                        <span>User Activity</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Reports</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("Reports")} className="text-white hover:bg-white/10">
-                      <FileText className="w-5 h-5" />
-                      <span>Report</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
@@ -197,7 +123,6 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="flex items-center gap-6">
-              <div className="text-sm font-medium text-gray-600 hidden md:block">Language</div>
               <div className="flex items-center gap-2 px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-bold border border-green-100">
                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                 LIVE

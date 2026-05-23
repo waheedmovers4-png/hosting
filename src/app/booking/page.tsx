@@ -110,7 +110,7 @@ export default function BookingPage() {
     const bookingsRef = collection(db, "bookings");
     addDoc(bookingsRef, bookingData)
       .then(() => {
-        toast({ title: "Success", description: "Booking saved to database." });
+        toast({ title: "Success", description: "Booking saved permanently." });
         logAction("Save Booking", `Created Bilty for ${senderName}`);
         
         setSenderName("");
@@ -147,13 +147,13 @@ export default function BookingPage() {
         <Sidebar variant="sidebar" className="border-none bg-[#3b5998] text-white">
           <SidebarHeader className="p-6 flex flex-col items-center gap-4">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
-              <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" />
+              <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" data-ai-hint="company logo" />
             </div>
-            <span className="font-bold text-xl uppercase tracking-wider">KHICANTT USER</span>
+            <span className="font-bold text-xl uppercase tracking-wider text-white">KHICANTT USER</span>
           </SidebarHeader>
           <SidebarContent className="px-2">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Main</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Main</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>

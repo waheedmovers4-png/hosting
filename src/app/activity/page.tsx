@@ -83,27 +83,32 @@ export default function ActivityPage() {
         <Sidebar variant="sidebar" className="border-none bg-[#3b5998] text-white">
           <SidebarHeader className="p-6 flex flex-col items-center gap-4">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
-              <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" />
+              <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" data-ai-hint="company logo" />
             </div>
-            <span className="font-bold text-xl tracking-wide uppercase">KHICANTT USER</span>
+            <span className="font-bold text-xl tracking-wide uppercase text-white">KHICANTT USER</span>
           </SidebarHeader>
           
           <SidebarContent className="px-2">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Main</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Main</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  <SidebarMenuItem><SidebarMenuButton asChild className="text-white hover:bg-white/10"><Link href="/dashboard" onClick={() => logAction("Dashboard")}><LayoutDashboard className="w-5 h-5" /><span>Dashboard</span></Link></SidebarMenuButton></SidebarMenuItem>
-                  <SidebarMenuItem><SidebarMenuButton asChild className="text-white hover:bg-white/10"><Link href="/booking" onClick={() => logAction("New Booking")}><Plus className="w-5 h-5" /><span>New Booking</span></Link></SidebarMenuButton></SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem><SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md"><Activity className="w-5 h-5" /><span>User Activity</span></SidebarMenuButton></SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/dashboard" onClick={() => logAction("Dashboard")}>
+                        <LayoutDashboard className="w-5 h-5" />
+                        <span>Dashboard</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/booking" onClick={() => logAction("New Booking")}>
+                        <Plus className="w-5 h-5" />
+                        <span>New Booking</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
