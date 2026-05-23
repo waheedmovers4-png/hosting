@@ -35,7 +35,9 @@ import {
   ShieldCheck,
   Mail,
   Lock,
-  EyeOff
+  EyeOff,
+  ArrowLeft,
+  Save
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -44,7 +46,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useAuth, useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, addDoc, serverTimestamp, query, orderBy, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import { signOut } from "firebase/auth";
@@ -57,6 +58,7 @@ export default function UserManagementPage() {
   const { user: currentUser } = useUser();
   const router = useRouter();
   
+  // Registration State
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -65,16 +67,15 @@ export default function UserManagementPage() {
   const [isAdding, setIsAdding] = React.useState(false);
 
   // Edit State
+  const [isEditing, setIsEditing] = React.useState(false);
   const [selectedUser, setSelectedUser] = React.useState<any>(null);
-  const [showEditDialog, setShowEditDialog] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
 
-  // Query for system users
+  // Queries
   const usersQuery = React.useMemo(() => {
     return query(collection(db, "systemUsers"), orderBy("createdAt", "desc"));
   }, [db]);
 
-  // Query for cities to use as branches
   const citiesQuery = React.useMemo(() => {
     return query(collection(db, "cities"), orderBy("name", "asc"));
   }, [db]);
@@ -134,8 +135,9 @@ export default function UserManagementPage() {
 
   const handleEditClick = (u: any) => {
     setSelectedUser(u);
-    setShowEditDialog(true);
+    setIsEditing(true);
     setShowPassword(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleUpdateUser = async () => {
@@ -144,24 +146,27 @@ export default function UserManagementPage() {
       const userRef = doc(db, "systemUsers", selectedUser.id);
       await updateDoc(userRef, {
         name: selectedUser.name,
-        email: selectedUser.email,
         role: selectedUser.role,
         branch: selectedUser.branch,
         password: selectedUser.password
       });
       logAction("Update User", `Updated user: ${selectedUser.name}`);
       toast({ title: "Updated", description: "User profile updated successfully" });
-      setShowEditDialog(false);
+      setIsEditing(false);
+      setSelectedUser(null);
     } catch (error) {
       toast({ title: "Error", description: "Failed to update user", variant: "destructive" });
     }
   };
 
   const handleDeleteUser = (userId: string, userName: string) => {
-    deleteDoc(doc(db, "systemUsers", userId));
-    logAction("Delete User", `Deleted user: ${userName}`);
-    toast({ title: "Deleted", description: "User has been removed" });
-    setShowEditDialog(false);
+    if (confirm(`Are you sure you want to delete ${userName}?`)) {
+      deleteDoc(doc(db, "systemUsers", userId));
+      logAction("Delete User", `Deleted user: ${userName}`);
+      toast({ title: "Deleted", description: "User has been removed" });
+      setIsEditing(false);
+      setSelectedUser(null);
+    }
   };
 
   const handleSignOut = async () => {
@@ -261,64 +266,64 @@ export default function UserManagementPage() {
           <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-white px-6 shadow-sm">
             <SidebarTrigger className="text-[#3b5998]" />
             <div className="flex-1">
-              <h1 className="text-sm font-bold text-[#3b5998] uppercase tracking-widest">Staff Portal Management</h1>
+              <h1 className="text-sm font-bold text-[#3b5998] uppercase tracking-widest">
+                {isEditing ? "Edit Staff Profile" : "Staff Portal Management"}
+              </h1>
             </div>
           </header>
           
-          <main className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-4">
-              <Card className="border-none shadow-sm overflow-hidden">
-                <CardHeader className="bg-[#3b5998] text-white py-3 px-4">
-                  <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-wider">
-                    <PlusCircle className="w-4 h-4" /> Register New Staff
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <form onSubmit={handleAddUser} className="space-y-4">
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Full Name</label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                          placeholder="Staff Name" 
-                          value={name} 
-                          onChange={(e) => setName(e.target.value)} 
-                          className="pl-9 h-10 text-xs font-semibold"
-                        />
+          <main className="p-6">
+            {isEditing && selectedUser ? (
+              <div className="max-w-2xl mx-auto space-y-6">
+                <Button 
+                  variant="ghost" 
+                  onClick={() => setIsEditing(false)} 
+                  className="text-[#3b5998] font-bold text-xs uppercase hover:bg-[#3b5998]/10"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" /> Back to List
+                </Button>
+
+                <Card className="border-none shadow-sm overflow-hidden">
+                  <CardHeader className="bg-[#3b5998] text-white py-4 px-6">
+                    <CardTitle className="text-lg font-bold flex items-center gap-2 uppercase tracking-wider">
+                      <User className="w-5 h-5" /> Profile Information: {selectedUser.email}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-8 space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Full Name</label>
+                        <div className="relative">
+                          <User className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <Input 
+                            value={selectedUser.name} 
+                            onChange={(e) => setSelectedUser({...selectedUser, name: e.target.value})}
+                            className="pl-9 h-11 text-xs font-semibold"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Email Address</label>
+                        <div className="relative">
+                          <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <Input 
+                            value={selectedUser.email} 
+                            disabled
+                            className="pl-9 h-11 text-xs font-semibold bg-gray-50"
+                          />
+                        </div>
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Email Address</label>
-                      <div className="relative">
-                        <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                          type="email"
-                          placeholder="staff@cargo.com" 
-                          value={email} 
-                          onChange={(e) => setEmail(e.target.value)} 
-                          className="pl-9 h-10 text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Login Password</label>
-                      <div className="relative">
-                        <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                          type="text"
-                          placeholder="Password" 
-                          value={password} 
-                          onChange={(e) => setPassword(e.target.value)} 
-                          className="pl-9 h-10 text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
                         <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Role</label>
-                        <Select value={role} onValueChange={setRole}>
-                          <SelectTrigger className="h-10 text-xs font-semibold">
-                            <SelectValue placeholder="Role" />
+                        <Select 
+                          value={selectedUser.role} 
+                          onValueChange={(val) => setSelectedUser({...selectedUser, role: val})}
+                        >
+                          <SelectTrigger className="h-11 text-xs font-semibold">
+                            <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="ADMIN">ADMIN</SelectItem>
@@ -329,9 +334,12 @@ export default function UserManagementPage() {
                       </div>
                       <div className="space-y-2">
                         <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Branch (Cities)</label>
-                        <Select value={branch} onValueChange={setBranch}>
-                          <SelectTrigger className="h-10 text-xs font-semibold">
-                            <SelectValue placeholder="Select City" />
+                        <Select 
+                          value={selectedUser.branch} 
+                          onValueChange={(val) => setSelectedUser({...selectedUser, branch: val})}
+                        >
+                          <SelectTrigger className="h-11 text-xs font-semibold">
+                            <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
                             {cities?.map((city: any) => (
@@ -344,168 +352,210 @@ export default function UserManagementPage() {
                         </Select>
                       </div>
                     </div>
-                    <Button 
-                      type="submit" 
-                      disabled={isAdding} 
-                      className="w-full bg-[#a3d133] hover:bg-[#8eb72a] text-[#3b5998] font-bold h-10 text-xs uppercase"
-                    >
-                      {isAdding ? "Adding..." : "Add Permanent User"}
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </div>
 
-            <div className="lg:col-span-8">
-              <Card className="border-none shadow-sm overflow-hidden">
-                <CardHeader className="bg-gray-50 border-b flex flex-row items-center justify-between">
-                  <CardTitle className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[#3b5998]" /> Registered Portal Staff
-                  </CardTitle>
-                  <span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-2 py-1 rounded-full">
-                    TOTAL: {systemUsers?.length || 0}
-                  </span>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="bg-gray-50/50">
-                        <TableHead className="text-[10px] font-bold uppercase">Staff Member</TableHead>
-                        <TableHead className="text-[10px] font-bold uppercase">Role</TableHead>
-                        <TableHead className="text-[10px] font-bold uppercase">Branch</TableHead>
-                        <TableHead className="text-[10px] font-bold uppercase">Created On</TableHead>
-                        <TableHead className="text-[10px] font-bold uppercase text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {loadingUsers ? (
-                        <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">Loading database...</TableCell></TableRow>
-                      ) : systemUsers?.length === 0 ? (
-                        <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">No portal users yet.</TableCell></TableRow>
-                      ) : (
-                        systemUsers?.map((u: any) => (
-                          <TableRow key={u.id} className="hover:bg-gray-50 transition-colors">
-                            <TableCell className="py-3">
-                              <div className="flex flex-col">
-                                <span className="text-xs font-bold text-gray-800 uppercase">{u.name}</span>
-                                <span className="text-[10px] text-muted-foreground">{u.email}</span>
-                              </div>
-                            </TableCell>
-                            <TableCell className="py-3">
-                              <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
-                                u.role === 'ADMIN' ? 'bg-red-50 text-red-600 border-red-100' : 
-                                u.role === 'RIDER' ? 'bg-orange-50 text-orange-600 border-orange-100' :
-                                'bg-blue-50 text-blue-600 border-blue-100'
-                              }`}>
-                                {u.role}
-                              </span>
-                            </TableCell>
-                            <TableCell className="py-3 text-[10px] font-semibold text-gray-600 uppercase">
-                              {u.branch}
-                            </TableCell>
-                            <TableCell className="py-3 text-[10px] text-muted-foreground">
-                              {u.createdAt?.toDate().toLocaleDateString()}
-                            </TableCell>
-                            <TableCell className="py-3 text-right">
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                onClick={() => handleEditClick(u)}
-                                className="h-8 w-8 text-[#3b5998] hover:bg-[#3b5998]/10"
-                              >
-                                <Eye className="w-4 h-4" />
-                              </Button>
-                            </TableCell>
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Login Password</label>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                          type={showPassword ? "text" : "password"}
+                          value={selectedUser.password || ""} 
+                          onChange={(e) => setSelectedUser({...selectedUser, password: e.target.value})}
+                          className="pl-9 pr-12 h-11 text-xs font-semibold"
+                        />
+                        <button 
+                          type="button" 
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-3 top-3.5 text-muted-foreground hover:text-gray-700"
+                        >
+                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t">
+                      <Button 
+                        onClick={handleUpdateUser}
+                        className="flex-1 bg-[#3b5998] hover:bg-[#3b5998]/90 text-white font-bold h-12 uppercase"
+                      >
+                        <Save className="w-4 h-4 mr-2" /> Save Changes
+                      </Button>
+                      <Button 
+                        variant="destructive"
+                        onClick={() => handleDeleteUser(selectedUser.id, selectedUser.name)}
+                        className="flex-1 font-bold h-12 uppercase"
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" /> Delete Account
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-4">
+                  <Card className="border-none shadow-sm overflow-hidden">
+                    <CardHeader className="bg-[#3b5998] text-white py-3 px-4">
+                      <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-wider">
+                        <PlusCircle className="w-4 h-4" /> Register New Staff
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-6">
+                      <form onSubmit={handleAddUser} className="space-y-4">
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Full Name</label>
+                          <div className="relative">
+                            <User className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input 
+                              placeholder="Staff Name" 
+                              value={name} 
+                              onChange={(e) => setName(e.target.value)} 
+                              className="pl-9 h-10 text-xs font-semibold"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Email Address</label>
+                          <div className="relative">
+                            <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input 
+                              type="email"
+                              placeholder="staff@cargo.com" 
+                              value={email} 
+                              onChange={(e) => setEmail(e.target.value)} 
+                              className="pl-9 h-10 text-xs font-semibold"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Login Password</label>
+                          <div className="relative">
+                            <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input 
+                              type="text"
+                              placeholder="Set Password" 
+                              value={password} 
+                              onChange={(e) => setPassword(e.target.value)} 
+                              className="pl-9 h-10 text-xs font-semibold"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Role</label>
+                            <Select value={role} onValueChange={setRole}>
+                              <SelectTrigger className="h-10 text-xs font-semibold">
+                                <SelectValue placeholder="Role" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="ADMIN">ADMIN</SelectItem>
+                                <SelectItem value="STAFF">STAFF</SelectItem>
+                                <SelectItem value="RIDER">RIDER</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Branch (Cities)</label>
+                            <Select value={branch} onValueChange={setBranch}>
+                              <SelectTrigger className="h-10 text-xs font-semibold">
+                                <SelectValue placeholder="Select City" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {cities?.map((city: any) => (
+                                  <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
+                                ))}
+                                {(!cities || cities.length === 0) && (
+                                  <SelectItem value="MAIN BRANCH">MAIN BRANCH</SelectItem>
+                                )}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                        <Button 
+                          type="submit" 
+                          disabled={isAdding} 
+                          className="w-full bg-[#a3d133] hover:bg-[#8eb72a] text-[#3b5998] font-bold h-10 text-xs uppercase"
+                        >
+                          {isAdding ? "Adding..." : "Add Permanent User"}
+                        </Button>
+                      </form>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <div className="lg:col-span-8">
+                  <Card className="border-none shadow-sm overflow-hidden">
+                    <CardHeader className="bg-gray-50 border-b flex flex-row items-center justify-between">
+                      <CardTitle className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-[#3b5998]" /> Registered Portal Staff
+                      </CardTitle>
+                      <span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-2 py-1 rounded-full">
+                        TOTAL: {systemUsers?.length || 0}
+                      </span>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-gray-50/50">
+                            <TableHead className="text-[10px] font-bold uppercase">Staff Member</TableHead>
+                            <TableHead className="text-[10px] font-bold uppercase">Role</TableHead>
+                            <TableHead className="text-[10px] font-bold uppercase">Branch</TableHead>
+                            <TableHead className="text-[10px] font-bold uppercase">Created On</TableHead>
+                            <TableHead className="text-[10px] font-bold uppercase text-right">Actions</TableHead>
                           </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </CardContent>
-              </Card>
-            </div>
+                        </TableHeader>
+                        <TableBody>
+                          {loadingUsers ? (
+                            <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">Loading database...</TableCell></TableRow>
+                          ) : systemUsers?.length === 0 ? (
+                            <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">No portal users yet.</TableCell></TableRow>
+                          ) : (
+                            systemUsers?.map((u: any) => (
+                              <TableRow key={u.id} className="hover:bg-gray-50 transition-colors">
+                                <TableCell className="py-3">
+                                  <div className="flex flex-col">
+                                    <span className="text-xs font-bold text-gray-800 uppercase">{u.name}</span>
+                                    <span className="text-[10px] text-muted-foreground">{u.email}</span>
+                                  </div>
+                                </TableCell>
+                                <TableCell className="py-3">
+                                  <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
+                                    u.role === 'ADMIN' ? 'bg-red-50 text-red-600 border-red-100' : 
+                                    u.role === 'RIDER' ? 'bg-orange-50 text-orange-600 border-orange-100' :
+                                    'bg-blue-50 text-blue-600 border-blue-100'
+                                  }`}>
+                                    {u.role}
+                                  </span>
+                                </TableCell>
+                                <TableCell className="py-3 text-[10px] font-semibold text-gray-600 uppercase">
+                                  {u.branch}
+                                </TableCell>
+                                <TableCell className="py-3 text-[10px] text-muted-foreground">
+                                  {u.createdAt?.toDate().toLocaleDateString()}
+                                </TableCell>
+                                <TableCell className="py-3 text-right">
+                                  <Button 
+                                    variant="ghost" 
+                                    size="icon" 
+                                    onClick={() => handleEditClick(u)}
+                                    className="h-8 w-8 text-[#3b5998] hover:bg-[#3b5998]/10"
+                                  >
+                                    <Eye className="w-4 h-4" />
+                                  </Button>
+                                </TableCell>
+                              </TableRow>
+                            ))
+                          )}
+                        </TableBody>
+                      </Table>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            )}
           </main>
         </SidebarInset>
       </div>
-
-      {/* Edit Modal */}
-      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-[#3b5998] uppercase tracking-wide">Edit Staff Profile</DialogTitle>
-          </DialogHeader>
-          {selectedUser && (
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <label className="text-[10px] font-bold text-muted-foreground uppercase">Full Name</label>
-                <Input 
-                  value={selectedUser.name} 
-                  onChange={(e) => setSelectedUser({...selectedUser, name: e.target.value})}
-                  className="text-xs font-semibold"
-                />
-              </div>
-              <div className="grid gap-2">
-                <label className="text-[10px] font-bold text-muted-foreground uppercase">Branch (Cities)</label>
-                <Select 
-                  value={selectedUser.branch} 
-                  onValueChange={(val) => setSelectedUser({...selectedUser, branch: val})}
-                >
-                  <SelectTrigger className="text-xs font-semibold">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {cities?.map((city: any) => (
-                      <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid gap-2">
-                <label className="text-[10px] font-bold text-muted-foreground uppercase">Password</label>
-                <div className="relative">
-                  <Input 
-                    type={showPassword ? "text" : "password"} 
-                    value={selectedUser.password || ""} 
-                    onChange={(e) => setSelectedUser({...selectedUser, password: e.target.value})}
-                    className="text-xs font-semibold pr-10"
-                  />
-                  <button 
-                    type="button" 
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-2.5 text-muted-foreground hover:text-gray-700"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-          <DialogFooter className="flex flex-col gap-2 sm:flex-row justify-between w-full">
-            <Button 
-              variant="destructive" 
-              className="text-[10px] font-bold uppercase h-9"
-              onClick={() => handleDeleteUser(selectedUser.id, selectedUser.name)}
-            >
-              <Trash2 className="w-3 h-3 mr-1" /> Delete User
-            </Button>
-            <div className="flex gap-2">
-              <Button 
-                variant="outline" 
-                onClick={() => setShowEditDialog(false)}
-                className="text-[10px] font-bold uppercase h-9"
-              >
-                Cancel
-              </Button>
-              <Button 
-                onClick={handleUpdateUser}
-                className="bg-[#3b5998] hover:bg-[#3b5998]/90 text-white text-[10px] font-bold uppercase h-9"
-              >
-                Save Changes
-              </Button>
-            </div>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </SidebarProvider>
   );
 }
