@@ -41,11 +41,16 @@ function StatusCard({ count, label, colorClass, icon, isLarge = false }: StatusC
 export function DashboardContent() {
   const db = useFirestore();
   
-  // Real-time queries for stats from Firestore
-  const { data: bookings } = useCollection(collection(db, "bookings"));
-  const { data: cities } = useCollection(collection(db, "cities"));
-  const { data: staff } = useCollection(collection(db, "systemUsers"));
-  const { data: delivered } = useCollection(query(collection(db, "bookings"), where("status", "==", "Delivered")));
+  // Stabilize queries with useMemo to prevent infinite loops
+  const bookingsRef = React.useMemo(() => collection(db, "bookings"), [db]);
+  const citiesRef = React.useMemo(() => collection(db, "cities"), [db]);
+  const staffRef = React.useMemo(() => collection(db, "systemUsers"), [db]);
+  const deliveredRef = React.useMemo(() => query(collection(db, "bookings"), where("status", "==", "Delivered")), [db]);
+
+  const { data: bookings } = useCollection(bookingsRef);
+  const { data: cities } = useCollection(citiesRef);
+  const { data: staff } = useCollection(staffRef);
+  const { data: delivered } = useCollection(deliveredRef);
 
   const statuses = [
     { count: bookings?.filter(b => b.status === "NEW BOOKED").length || 0, label: "New Booked", color: "bg-blue-100 text-blue-500", icon: <RefreshCw className="w-4 h-4" /> },
@@ -87,7 +92,6 @@ export function DashboardContent() {
         </Button>
       </div>
 
-      {/* Status Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-4">
         <div className="xl:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {statuses.map((s, idx) => (
