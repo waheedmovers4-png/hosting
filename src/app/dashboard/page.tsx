@@ -83,6 +83,14 @@ export default function DashboardPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
+                    <Link href="/booking" className="w-full">
+                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                        <Plus className="w-5 h-5" />
+                        <span>New Booking</span>
+                      </SidebarMenuButton>
+                    </Link>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
                     <div className="flex items-center justify-between w-full pr-4 group">
                       <SidebarMenuButton className="text-white hover:bg-white/10 flex-1">
                         <Inbox className="w-5 h-5" />
