@@ -180,10 +180,12 @@ export default function ActivityPage() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("City Management")} className="text-white hover:bg-white/10">
-                      <Map className="w-5 h-5" />
-                      <span>City Management</span>
-                    </SidebarMenuButton>
+                    <Link href="/city" onClick={() => logAction("City Management")}>
+                      <SidebarMenuButton className="text-white hover:bg-white/10">
+                        <Map className="w-5 h-5" />
+                        <span>City Management</span>
+                      </SidebarMenuButton>
+                    </Link>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <Link href="/activity" onClick={() => logAction("User Activity")}>

@@ -28,6 +28,17 @@
         "status": { "type": "string", "enum": ["online", "offline"] }
       },
       "required": ["userId", "email", "device", "lastActive"]
+    },
+    "City": {
+      "title": "City",
+      "description": "Logistics cities for origin and destination.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code"]
     }
   },
   "auth": {
@@ -41,6 +52,10 @@
     "/userSessions/{sessionId}": {
       "schema": "UserSession",
       "description": "Active user sessions for device tracking."
+    },
+    "/cities/{cityId}": {
+      "schema": "City",
+      "description": "List of available cities for logistics."
     }
   }
 }
