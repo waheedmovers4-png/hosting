@@ -33,7 +33,9 @@ import {
   Send,
   CreditCard,
   Map,
-  FileText
+  FileText,
+  Globe,
+  Monitor
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -50,6 +52,14 @@ export default function ActivityPage() {
   const auth = useAuth();
   const { user } = useUser();
   const router = useRouter();
+  const [ipAddress, setIpAddress] = React.useState("Detecting...");
+
+  React.useEffect(() => {
+    fetch('https://api.ipify.org?format=json')
+      .then(res => res.json())
+      .then(data => setIpAddress(data.ip))
+      .catch(() => setIpAddress("Unknown"));
+  }, []);
 
   const activityQuery = React.useMemo(() => {
     return query(collection(db, "userActivity"), orderBy("timestamp", "desc"), limit(100));
@@ -69,6 +79,8 @@ export default function ActivityPage() {
       userName: user.email || user.uid,
       action: "NAVIGATED",
       details: `Clicked: ${actionName}`,
+      device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
+      ip: ipAddress,
       timestamp: serverTimestamp(),
     });
   };
@@ -237,15 +249,17 @@ export default function ActivityPage() {
                       <TableHeader>
                         <TableRow className="bg-gray-50/50">
                           <TableHead className="text-[10px] font-bold uppercase">User Account</TableHead>
-                          <TableHead className="text-[10px] font-bold uppercase">Last Click/Action</TableHead>
+                          <TableHead className="text-[10px] font-bold uppercase">Action</TableHead>
+                          <TableHead className="text-[10px] font-bold uppercase">Device</TableHead>
+                          <TableHead className="text-[10px] font-bold uppercase">IP Address</TableHead>
                           <TableHead className="text-[10px] font-bold uppercase">Timestamp</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {loadingActivities ? (
-                          <TableRow><TableCell colSpan={3} className="text-center py-8 text-xs italic">Watching live...</TableCell></TableRow>
+                          <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">Watching live...</TableCell></TableRow>
                         ) : activities?.length === 0 ? (
-                          <TableRow><TableCell colSpan={3} className="text-center py-8 text-xs italic">No activity yet.</TableCell></TableRow>
+                          <TableRow><TableCell colSpan={5} className="text-center py-8 text-xs italic">No activity yet.</TableCell></TableRow>
                         ) : (
                           activities?.map((act: any) => (
                             <TableRow key={act.id} className="hover:bg-gray-50 transition-colors">
@@ -261,6 +275,18 @@ export default function ActivityPage() {
                                 <div className="flex items-center gap-2">
                                   <MousePointer2 className="w-3 h-3 text-orange-500" />
                                   <span className="text-xs text-gray-700 font-medium">{act.details}</span>
+                                </div>
+                              </TableCell>
+                              <TableCell className="py-3">
+                                <div className="flex items-center gap-2">
+                                  <Monitor className="w-3 h-3 text-blue-500" />
+                                  <span className="text-[10px] text-gray-600 font-medium">{act.device || "Unknown"}</span>
+                                </div>
+                              </TableCell>
+                              <TableCell className="py-3">
+                                <div className="flex items-center gap-2">
+                                  <Globe className="w-3 h-3 text-green-500" />
+                                  <span className="text-[10px] text-gray-600 font-mono">{act.ip || "0.0.0.0"}</span>
                                 </div>
                               </TableCell>
                               <TableCell className="py-3 text-xs text-muted-foreground">

@@ -20,14 +20,11 @@ import {
   LayoutDashboard, 
   Eye, 
   Inbox, 
-  CheckCircle, 
   Users, 
   FileText, 
   Plus,
   LogOut,
-  Bell,
   Map,
-  User,
   Package,
   CreditCard,
   DollarSign,
@@ -47,7 +44,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { useAuth, useFirestore, useUser } from "@/firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
@@ -59,6 +55,14 @@ export default function BookingPage() {
   const db = useFirestore();
   const auth = useAuth();
   const router = useRouter();
+  const [ipAddress, setIpAddress] = React.useState("Detecting...");
+
+  React.useEffect(() => {
+    fetch('https://api.ipify.org?format=json')
+      .then(res => res.json())
+      .then(data => setIpAddress(data.ip))
+      .catch(() => setIpAddress("Unknown"));
+  }, []);
 
   const logAction = async (actionName: string, detailText?: string) => {
     if (!user) return;
@@ -67,6 +71,8 @@ export default function BookingPage() {
       userName: user.email || user.uid,
       action: detailText ? "ACTION" : "NAVIGATED",
       details: detailText || `Clicked: ${actionName}`,
+      device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
+      ip: ipAddress,
       timestamp: serverTimestamp(),
     });
   };
@@ -95,7 +101,6 @@ export default function BookingPage() {
                 alt="Karachi Cantt Logo" 
                 fill 
                 className="object-cover"
-                data-ai-hint="monument landmark"
               />
             </div>
             <span className="font-bold text-xl tracking-wide uppercase text-white">KHICANTT USER</span>

@@ -1,6 +1,7 @@
 
 'use client';
 
+import * as React from "react";
 import { DashboardContent } from "@/components/dashboard-content";
 import { 
   SidebarProvider, 
@@ -24,7 +25,6 @@ import {
   FileText, 
   Plus,
   LogOut,
-  Bell,
   Map,
   CreditCard,
   Send,
@@ -46,6 +46,14 @@ export default function DashboardPage() {
   const { user } = useUser();
   const db = useFirestore();
   const router = useRouter();
+  const [ipAddress, setIpAddress] = React.useState("Detecting...");
+
+  React.useEffect(() => {
+    fetch('https://api.ipify.org?format=json')
+      .then(res => res.json())
+      .then(data => setIpAddress(data.ip))
+      .catch(() => setIpAddress("Unknown"));
+  }, []);
 
   const logAction = async (actionName: string) => {
     if (!user) return;
@@ -54,6 +62,8 @@ export default function DashboardPage() {
       userName: user.email || user.uid,
       action: "NAVIGATED",
       details: `Clicked: ${actionName}`,
+      device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
+      ip: ipAddress,
       timestamp: serverTimestamp(),
     });
   };
@@ -74,7 +84,6 @@ export default function DashboardPage() {
                 alt="Karachi Cantt Logo" 
                 fill 
                 className="object-cover"
-                data-ai-hint="monument landmark"
               />
             </div>
             <span className="font-bold text-xl tracking-wide uppercase text-white">KHICANTT USER</span>

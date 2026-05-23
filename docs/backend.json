@@ -10,7 +10,9 @@
         "userName": { "type": "string" },
         "action": { "type": "string" },
         "details": { "type": "string" },
-        "timestamp": { "type": "string", "format": "date-time" }
+        "timestamp": { "type": "string", "format": "date-time" },
+        "device": { "type": "string" },
+        "ip": { "type": "string" }
       },
       "required": ["userId", "action", "timestamp"]
     },
