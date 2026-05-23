@@ -21,6 +21,7 @@ import {
   Eye, 
   Inbox, 
   Users, 
+  User,
   FileText, 
   Plus,
   LogOut,
