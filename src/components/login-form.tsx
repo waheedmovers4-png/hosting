@@ -9,7 +9,7 @@ import * as z from "zod";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { useAuth, useFirestore } from "@/firebase";
-import { doc, setDoc, serverTimestamp, getDoc } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -54,49 +54,32 @@ export function LoginForm() {
     setMounted(true);
   }, []);
 
-  const syncUserToFirestore = async (userId: string, email: string, password?: string) => {
-    try {
-      const userRef = doc(db, "systemUsers", userId);
-      const userSnap = await getDoc(userRef);
-
-      const userData = {
-        name: email.split('@')[0].toUpperCase(),
-        email: email,
-        role: "ADMIN",
-        branch: "KHI-CANTT",
-        password: password || "********", 
-        lastLogin: serverTimestamp(),
-      };
-
-      if (!userSnap.exists()) {
-        await setDoc(userRef, {
-          ...userData,
-          createdAt: serverTimestamp(),
-        });
-      } else {
-        await setDoc(userRef, { lastLogin: serverTimestamp() }, { merge: true });
-      }
-    } catch (e) {
-      console.error("Error syncing user to Firestore", e);
-    }
+  const syncUserToFirestore = (userId: string, email: string, password?: string) => {
+    // Non-blocking sync to prevent loading hang
+    const userRef = doc(db, "systemUsers", userId);
+    setDoc(userRef, {
+      name: email.split('@')[0].toUpperCase(),
+      email: email,
+      role: "ADMIN",
+      branch: "KHI-CANTT",
+      password: password || "********", 
+      lastLogin: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }, { merge: true }).catch(err => console.warn("Firestore sync error:", err));
   };
 
-  const recordSession = async (userId: string, email: string) => {
+  const recordSession = (userId: string, email: string) => {
     const isMobile = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     const deviceType = isMobile ? 'Mobile' : 'Desktop';
     const sessionId = `${userId}_${deviceType}`;
     
-    try {
-      await setDoc(doc(db, "userSessions", sessionId), {
-        userId,
-        email,
-        device: `${deviceType} (${typeof navigator !== 'undefined' ? navigator.platform : 'Unknown'})`,
-        lastActive: serverTimestamp(),
-        status: 'online',
-      }, { merge: true });
-    } catch (e) {
-      console.error("Error recording session", e);
-    }
+    setDoc(doc(db, "userSessions", sessionId), {
+      userId,
+      email,
+      device: `${deviceType} (${typeof navigator !== 'undefined' ? navigator.platform : 'Unknown'})`,
+      lastActive: serverTimestamp(),
+      status: 'online',
+    }, { merge: true }).catch(err => console.warn("Session record error:", err));
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -104,21 +87,22 @@ export function LoginForm() {
     try {
       if (isRegistering) {
         const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
-        await syncUserToFirestore(userCredential.user.uid, values.email, values.password);
-        await recordSession(userCredential.user.uid, values.email);
+        syncUserToFirestore(userCredential.user.uid, values.email, values.password);
+        recordSession(userCredential.user.uid, values.email);
         toast({
           title: "Account Created",
           description: "Welcome! Your account is now synced with the database.",
         });
       } else {
         const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-        await syncUserToFirestore(userCredential.user.uid, values.email, values.password);
-        await recordSession(userCredential.user.uid, values.email);
+        syncUserToFirestore(userCredential.user.uid, values.email, values.password);
+        recordSession(userCredential.user.uid, values.email);
         toast({
           title: "Access Granted",
           description: "Welcome back to cargo portal.",
         });
       }
+      // Immediate push to dashboard
       router.push("/dashboard");
     } catch (error: any) {
       console.error("Auth Error:", error);
@@ -126,28 +110,21 @@ export function LoginForm() {
       if (error.code === 'auth/email-already-in-use') {
         errorMessage = "This email is already in use. Please sign in instead.";
         setIsRegistering(false); 
-      } else if (error.code === 'auth/invalid-credential') {
+      } else if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
         errorMessage = "Invalid email or password.";
       } else if (error.code === 'auth/user-not-found') {
         errorMessage = "No account found with this email.";
-      } else if (error.code === 'auth/wrong-password') {
-        errorMessage = "Incorrect password.";
       }
       toast({
         variant: "destructive",
         title: "Authentication Failed",
         description: errorMessage,
       });
-    } finally {
-      setIsLoading(false);
+      setIsLoading(false); // Only stop loading if navigation didn't happen
     }
   }
 
-  if (!mounted) return (
-    <Card className="w-full max-w-md h-[400px] flex items-center justify-center border-none shadow-none">
-      <Loader2 className="w-8 h-8 animate-spin text-primary opacity-20" />
-    </Card>
-  );
+  if (!mounted) return null;
 
   return (
     <Card className="w-full max-w-md login-card-shadow border-none animate-in-fade">

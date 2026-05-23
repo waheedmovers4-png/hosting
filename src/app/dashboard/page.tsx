@@ -28,10 +28,10 @@ import {
   Truck,
   ClipboardList,
   Package,
-  Settings,
   FileText,
   Send,
-  Download
+  Download,
+  Settings
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -125,8 +125,7 @@ export default function DashboardPage() {
                     <SidebarMenuButton className="text-white hover:bg-white/10">
                       <Send className="w-5 h-5" />
                       <span>Manifest</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                    </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
                       <Download className="w-5 h-5" />
