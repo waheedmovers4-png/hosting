@@ -58,14 +58,28 @@ export default function UserManagementPage() {
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [role, setRole] = React.useState("STAFF");
-  const [branch, setBranch] = React.useState("KHI-CANTT");
+  const [branch, setBranch] = React.useState("");
   const [isAdding, setIsAdding] = React.useState(false);
 
+  // Query for system users
   const usersQuery = React.useMemo(() => {
     return query(collection(db, "systemUsers"), orderBy("createdAt", "desc"));
   }, [db]);
 
+  // Query for cities to use as branches
+  const citiesQuery = React.useMemo(() => {
+    return query(collection(db, "cities"), orderBy("name", "asc"));
+  }, [db]);
+
   const { data: systemUsers, loading: loadingUsers } = useCollection(usersQuery);
+  const { data: cities } = useCollection(citiesQuery);
+
+  // Set default branch when cities are loaded
+  React.useEffect(() => {
+    if (cities && cities.length > 0 && !branch) {
+      setBranch(cities[0].name);
+    }
+  }, [cities, branch]);
 
   const logAction = async (actionName: string, detailText?: string) => {
     if (!user) return;
@@ -82,7 +96,7 @@ export default function UserManagementPage() {
 
   const handleAddUser = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email) {
+    if (!name || !email || !branch) {
       toast({ title: "Error", description: "Please fill all fields", variant: "destructive" });
       return;
     }
@@ -97,7 +111,7 @@ export default function UserManagementPage() {
         createdAt: serverTimestamp(),
       });
       
-      logAction("Add User", `Created new user profile: ${name} (${email})`);
+      logAction("Add User", `Created new user profile: ${name} (${email}) at branch ${branch}`);
       setName("");
       setEmail("");
       toast({ title: "Success", description: "User added successfully" });
@@ -127,7 +141,7 @@ export default function UserManagementPage() {
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image 
                 src="https://picsum.photos/seed/monument/200/200" 
-                alt="Karachi Cantt Logo" 
+                alt="Logo" 
                 fill 
                 className="object-cover"
               />
@@ -314,10 +328,15 @@ export default function UserManagementPage() {
                         <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Branch</label>
                         <Select value={branch} onValueChange={setBranch}>
                           <SelectTrigger className="h-10 text-xs font-semibold">
-                            <SelectValue placeholder="Branch" />
+                            <SelectValue placeholder="Select Branch" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="KHI-CANTT">KHI-CANTT</SelectItem>
+                            {cities?.map((city: any) => (
+                              <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
+                            ))}
+                            {(!cities || cities.length === 0) && (
+                              <SelectItem value="KHI-CANTT">KHI-CANTT</SelectItem>
+                            )}
                           </SelectContent>
                         </Select>
                       </div>
