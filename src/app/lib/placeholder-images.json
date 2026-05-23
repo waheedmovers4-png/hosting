@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "logistics-bg",
+      "description": "Professional logistics and transport background showing cargo ships and planes at dusk.",
+      "imageUrl": "https://picsum.photos/seed/voyage1/1920/1080",
+      "imageHint": "logistics transport"
+    },
+    {
+      "id": "user-avatar",
+      "description": "User profile avatar placeholder.",
+      "imageUrl": "https://picsum.photos/seed/user123/150/150",
+      "imageHint": "portrait person"
+    }
+  ]
+}
