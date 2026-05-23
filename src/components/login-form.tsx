@@ -125,7 +125,7 @@ export function LoginForm() {
       let errorMessage = "An unexpected error occurred.";
       if (error.code === 'auth/email-already-in-use') {
         errorMessage = "This email is already in use. Please sign in instead.";
-        setIsRegistering(false); // Switch to login mode
+        setIsRegistering(false); 
       } else if (error.code === 'auth/invalid-credential') {
         errorMessage = "Invalid email or password.";
       } else if (error.code === 'auth/user-not-found') {

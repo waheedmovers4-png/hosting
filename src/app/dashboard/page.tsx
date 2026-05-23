@@ -27,7 +27,11 @@ import {
   Activity,
   Truck,
   ClipboardList,
-  Package
+  Package,
+  Settings,
+  FileText,
+  Send,
+  Download
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -43,26 +47,17 @@ export default function DashboardPage() {
   const { user } = useUser();
   const db = useFirestore();
   const router = useRouter();
-  const [ipAddress, setIpAddress] = React.useState("Detecting...");
-
-  React.useEffect(() => {
-    fetch('https://api.ipify.org?format=json')
-      .then(res => res.json())
-      .then(data => setIpAddress(data.ip))
-      .catch(() => setIpAddress("Unknown"));
-  }, []);
 
   const logAction = async (actionName: string) => {
-    if (!user) return;
+    if (!user || !db) return;
     addDoc(collection(db, "userActivity"), {
       userId: user.uid,
       userName: user.email || user.uid,
       action: "NAVIGATED",
       details: `Clicked: ${actionName}`,
       device: `Desktop`,
-      ip: ipAddress,
       timestamp: serverTimestamp(),
-    });
+    }).catch(() => {});
   };
 
   const handleSignOut = async () => {
@@ -93,7 +88,7 @@ export default function DashboardPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md">
+                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md shadow-sm">
                       <LayoutDashboard className="w-5 h-5" />
                       <span>Dashboard</span>
                     </SidebarMenuButton>
@@ -118,6 +113,24 @@ export default function DashboardPage() {
                     <SidebarMenuButton className="text-white hover:bg-white/10">
                       <Package className="w-5 h-5" />
                       <span>View All Bookings</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <FileText className="w-5 h-5" />
+                      <span>Assignment</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Send className="w-5 h-5" />
+                      <span>Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Download className="w-5 h-5" />
+                      <span>De-Manifest</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
@@ -169,7 +182,7 @@ export default function DashboardPage() {
                   <SidebarMenuItem>
                     <SidebarMenuButton className="text-white hover:bg-white/10">
                       <ClipboardList className="w-5 h-5" />
-                      <span>Reports</span>
+                      <span>Financial Reports</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
@@ -191,16 +204,16 @@ export default function DashboardPage() {
             <div className="flex-1 max-w-sm">
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search Order" className="pl-9 h-9 bg-[#f0f2f5] border-none" />
+                <Input placeholder="Search Booking ID" className="pl-9 h-9 bg-[#f0f2f5] border-none" />
               </div>
             </div>
             <div className="flex items-center gap-6">
               <div className="flex items-center gap-2 px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-bold border border-green-100">
                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                LIVE
+                LIVE SYSTEM
               </div>
               <Select defaultValue="khi-cantt">
-                <SelectTrigger className="w-32 h-8 text-[10px] font-bold uppercase bg-gray-50">
+                <SelectTrigger className="w-32 h-8 text-[10px] font-bold uppercase bg-gray-50 border-none">
                   <SelectValue placeholder="KHI-CANTT" />
                 </SelectTrigger>
                 <SelectContent>
