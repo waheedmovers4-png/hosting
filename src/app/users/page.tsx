@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -35,7 +34,8 @@ import {
   ShieldCheck,
   Building2,
   Mail,
-  Lock
+  Lock,
+  EyeOff
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -44,8 +44,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useAuth, useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, addDoc, serverTimestamp, query, orderBy, deleteDoc, doc } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, query, orderBy, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
@@ -53,7 +54,7 @@ import { toast } from "@/hooks/use-toast";
 export default function UserManagementPage() {
   const db = useFirestore();
   const auth = useAuth();
-  const { user } = useUser();
+  const { user: currentUser } = useUser();
   const router = useRouter();
   
   const [name, setName] = React.useState("");
@@ -62,6 +63,11 @@ export default function UserManagementPage() {
   const [role, setRole] = React.useState("STAFF");
   const [branch, setBranch] = React.useState("");
   const [isAdding, setIsAdding] = React.useState(false);
+
+  // Edit State
+  const [selectedUser, setSelectedUser] = React.useState<any>(null);
+  const [showEditDialog, setShowEditDialog] = React.useState(false);
+  const [showPassword, setShowPassword] = React.useState(false);
 
   // Query for system users
   const usersQuery = React.useMemo(() => {
@@ -84,10 +90,10 @@ export default function UserManagementPage() {
   }, [cities, branch]);
 
   const logAction = async (actionName: string, detailText?: string) => {
-    if (!user) return;
+    if (!currentUser) return;
     addDoc(collection(db, "userActivity"), {
-      userId: user.uid,
-      userName: user.email || user.uid,
+      userId: currentUser.uid,
+      userName: currentUser.email || currentUser.uid,
       action: detailText ? "ACTION" : "NAVIGATED",
       details: detailText || `Clicked: ${actionName}`,
       device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
@@ -108,6 +114,7 @@ export default function UserManagementPage() {
       addDoc(collection(db, "systemUsers"), {
         name,
         email,
+        password, // Storing for management view as requested
         role,
         branch,
         createdAt: serverTimestamp(),
@@ -125,10 +132,36 @@ export default function UserManagementPage() {
     }
   };
 
+  const handleEditClick = (u: any) => {
+    setSelectedUser(u);
+    setShowEditDialog(true);
+    setShowPassword(false);
+  };
+
+  const handleUpdateUser = async () => {
+    if (!selectedUser) return;
+    try {
+      const userRef = doc(db, "systemUsers", selectedUser.id);
+      await updateDoc(userRef, {
+        name: selectedUser.name,
+        email: selectedUser.email,
+        role: selectedUser.role,
+        branch: selectedUser.branch,
+        password: selectedUser.password
+      });
+      logAction("Update User", `Updated user: ${selectedUser.name}`);
+      toast({ title: "Updated", description: "User profile updated successfully" });
+      setShowEditDialog(false);
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to update user", variant: "destructive" });
+    }
+  };
+
   const handleDeleteUser = (userId: string, userName: string) => {
     deleteDoc(doc(db, "systemUsers", userId));
     logAction("Delete User", `Deleted user: ${userName}`);
     toast({ title: "Deleted", description: "User has been removed" });
+    setShowEditDialog(false);
   };
 
   const handleSignOut = async () => {
@@ -314,12 +347,12 @@ export default function UserManagementPage() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Password</label>
+                      <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Initial Password</label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input 
-                          type="password"
-                          placeholder="••••••••" 
+                          type="text"
+                          placeholder="Set Password" 
                           value={password} 
                           onChange={(e) => setPassword(e.target.value)} 
                           className="pl-9 h-10 text-xs font-semibold"
@@ -423,10 +456,11 @@ export default function UserManagementPage() {
                               <Button 
                                 variant="ghost" 
                                 size="icon" 
-                                onClick={() => handleDeleteUser(u.id, u.name)}
-                                className="h-8 w-8 text-red-400 hover:text-red-600 hover:bg-red-50"
+                                onClick={() => handleEditClick(u)}
+                                className="h-8 w-8 text-[#3b5998] hover:bg-[#3b5998]/10"
+                                title="View/Edit Profile"
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <Eye className="w-4 h-4" />
                               </Button>
                             </TableCell>
                           </TableRow>
@@ -440,6 +474,111 @@ export default function UserManagementPage() {
           </main>
         </SidebarInset>
       </div>
+
+      {/* Edit/View Profile Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold text-[#3b5998] uppercase">Staff Profile Details</DialogTitle>
+          </DialogHeader>
+          {selectedUser && (
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <label className="text-[10px] font-bold text-muted-foreground uppercase">Full Name</label>
+                <Input 
+                  value={selectedUser.name} 
+                  onChange={(e) => setSelectedUser({...selectedUser, name: e.target.value})}
+                  className="text-xs font-semibold"
+                />
+              </div>
+              <div className="grid gap-2">
+                <label className="text-[10px] font-bold text-muted-foreground uppercase">Email Address</label>
+                <Input 
+                  value={selectedUser.email} 
+                  onChange={(e) => setSelectedUser({...selectedUser, email: e.target.value})}
+                  className="text-xs font-semibold"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase">Role</label>
+                  <Select 
+                    value={selectedUser.role} 
+                    onValueChange={(val) => setSelectedUser({...selectedUser, role: val})}
+                  >
+                    <SelectTrigger className="text-xs font-semibold">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ADMIN">ADMIN</SelectItem>
+                      <SelectItem value="STAFF">STAFF</SelectItem>
+                      <SelectItem value="RIDER">RIDER</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-2">
+                  <label className="text-[10px] font-bold text-muted-foreground uppercase">Branch</label>
+                  <Select 
+                    value={selectedUser.branch} 
+                    onValueChange={(val) => setSelectedUser({...selectedUser, branch: val})}
+                  >
+                    <SelectTrigger className="text-xs font-semibold">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {cities?.map((city: any) => (
+                        <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid gap-2">
+                <label className="text-[10px] font-bold text-muted-foreground uppercase">Password</label>
+                <div className="relative">
+                  <Input 
+                    type={showPassword ? "text" : "password"} 
+                    value={selectedUser.password || "No Password Set"} 
+                    onChange={(e) => setSelectedUser({...selectedUser, password: e.target.value})}
+                    className="text-xs font-semibold pr-10"
+                  />
+                  <button 
+                    type="button" 
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-2.5 text-muted-foreground hover:text-gray-700"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter className="flex flex-col gap-2 sm:flex-row justify-between w-full">
+            <Button 
+              variant="destructive" 
+              className="text-[10px] font-bold uppercase h-9"
+              onClick={() => handleDeleteUser(selectedUser.id, selectedUser.name)}
+            >
+              <Trash2 className="w-3 h-3 mr-1" /> Delete User
+            </Button>
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setShowEditDialog(false)}
+                className="text-[10px] font-bold uppercase h-9"
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleUpdateUser}
+                className="bg-[#3b5998] hover:bg-[#3b5998]/90 text-white text-[10px] font-bold uppercase h-9"
+              >
+                Update Profile
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </SidebarProvider>
   );
 }
