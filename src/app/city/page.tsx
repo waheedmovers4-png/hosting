@@ -122,7 +122,7 @@ export default function CityManagementPage() {
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" />
             </div>
-            <span className="font-bold text-xl uppercase">PORTAL ADMIN</span>
+            <span className="font-bold text-xl uppercase tracking-wider">PORTAL ADMIN</span>
           </SidebarHeader>
           <SidebarContent className="px-2">
             <SidebarGroup>
@@ -161,7 +161,7 @@ export default function CityManagementPage() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md">
+                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md shadow-sm">
                       <Map className="w-5 h-5" />
                       <span>City Management</span>
                     </SidebarMenuButton>
@@ -179,7 +179,7 @@ export default function CityManagementPage() {
             </SidebarGroup>
           </SidebarContent>
           <div className="mt-auto p-4 border-t border-white/10">
-            <button onClick={handleSignOut} className="flex w-full items-center gap-3 px-4 py-3 text-sm text-white/70 hover:text-white rounded-lg hover:bg-white/10">
+            <button onClick={handleSignOut} className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-white/70 hover:text-white transition-colors rounded-lg hover:bg-white/10">
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>
             </button>
@@ -193,25 +193,67 @@ export default function CityManagementPage() {
           </header>
           <main className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-4">
-              <Card className="border-none shadow-sm">
-                <CardHeader className="bg-[#3b5998] text-white py-3 px-4"><CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-wider"><PlusCircle className="w-4 h-4" /> Add City</CardTitle></CardHeader>
-                <CardContent className="p-6"><form onSubmit={handleAddCity} className="space-y-4">
-                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase">City Name</label><Input placeholder="KARACHI" value={cityName} onChange={(e) => setCityName(e.target.value)} className="h-10 text-xs font-semibold uppercase" /></div>
-                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase">City Code</label><Input placeholder="KHI" value={cityCode} onChange={(e) => setCityCode(e.target.value)} className="h-10 text-xs font-semibold uppercase" /></div>
-                  <Button type="submit" disabled={isAdding} className="w-full bg-[#a3d133] text-[#3b5998] font-bold h-10 text-xs uppercase">{isAdding ? "Adding..." : "Add Permanent"}</Button>
-                </form></CardContent>
+              <Card className="border-none shadow-sm overflow-hidden">
+                <CardHeader className="bg-[#3b5998] text-white py-3 px-4">
+                  <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-wider"><PlusCircle className="w-4 h-4" /> Add New City</CardTitle>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <form onSubmit={handleAddCity} className="space-y-4">
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold uppercase text-muted-foreground">City Name</label>
+                      <Input placeholder="e.g. KARACHI" value={cityName} onChange={(e) => setCityName(e.target.value)} className="h-10 text-xs font-semibold uppercase" />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold uppercase text-muted-foreground">City Code</label>
+                      <Input placeholder="e.g. KHI" value={cityCode} onChange={(e) => setCityCode(e.target.value)} className="h-10 text-xs font-semibold uppercase" />
+                    </div>
+                    <Button type="submit" disabled={isAdding} className="w-full bg-[#a3d133] text-[#3b5998] font-bold h-10 text-xs uppercase shadow-sm hover:opacity-90">
+                      {isAdding ? "Saving..." : "Add City Permanent"}
+                    </Button>
+                  </form>
+                </CardContent>
               </Card>
             </div>
             <div className="lg:col-span-8">
               <Card className="border-none shadow-sm overflow-hidden">
-                <CardHeader className="bg-gray-50 border-b flex flex-row items-center justify-between"><CardTitle className="text-sm font-bold text-gray-700 uppercase tracking-wider">Registered Cities</CardTitle><span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-2 py-1 rounded-full">TOTAL: {cities?.length || 0}</span></CardHeader>
-                <CardContent className="p-0"><Table><TableHeader><TableRow className="bg-gray-50/50"><TableHead className="text-[10px] font-bold uppercase">No.</TableHead><TableHead className="text-[10px] font-bold uppercase">City</TableHead><TableHead className="text-[10px] font-bold uppercase">Code</TableHead><TableHead className="text-[10px] font-bold uppercase text-right">Actions</TableHead></TableRow></TableHeader>
-                  <TableBody>
-                    {loadingCities ? (<TableRow><TableCell colSpan={4} className="text-center py-8 text-xs italic">Loading...</TableCell></TableRow>) : cities?.map((city: any, i: number) => (
-                      <TableRow key={city.id} className="hover:bg-gray-50 transition-colors"><TableCell className="text-[10px] font-bold text-muted-foreground">{i + 1}</TableCell><TableCell className="py-3 text-xs font-bold uppercase">{city.name}</TableCell><TableCell className="py-3 text-[10px] font-bold text-[#3b5998]">{city.code}</TableCell><TableCell className="py-3 text-right"><Button variant="ghost" size="icon" onClick={() => handleDeleteCity(city.id, city.name)} className="h-8 w-8 text-red-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></Button></TableCell></TableRow>
-                    ))}
-                  </TableBody>
-                </Table></CardContent>
+                <CardHeader className="bg-white border-b flex flex-row items-center justify-between py-4 px-6">
+                  <CardTitle className="text-sm font-bold text-[#3b5998] uppercase tracking-wider">Registered Cities</CardTitle>
+                  <span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-3 py-1 rounded-full border border-[#3b5998]/20">
+                    TOTAL: {cities?.length || 0}
+                  </span>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-gray-50/50 hover:bg-gray-50/50">
+                        <TableHead className="text-[10px] font-bold uppercase py-4">No.</TableHead>
+                        <TableHead className="text-[10px] font-bold uppercase">City Name</TableHead>
+                        <TableHead className="text-[10px] font-bold uppercase">Code</TableHead>
+                        <TableHead className="text-[10px] font-bold uppercase text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {loadingCities ? (
+                        <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">Loading database cities...</TableCell></TableRow>
+                      ) : cities && cities.length > 0 ? (
+                        cities.map((city: any, i: number) => (
+                          <TableRow key={city.id} className="hover:bg-gray-50 transition-colors">
+                            <TableCell className="text-[10px] font-bold text-muted-foreground py-4">{i + 1}</TableCell>
+                            <TableCell className="py-4 text-xs font-bold uppercase text-[#3b5998]">{city.name}</TableCell>
+                            <TableCell className="py-4 text-[10px] font-bold text-gray-500">{city.code}</TableCell>
+                            <TableCell className="py-4 text-right">
+                              <Button variant="ghost" size="icon" onClick={() => handleDeleteCity(city.id, city.name)} className="h-8 w-8 text-red-400 hover:text-red-600 hover:bg-red-50">
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      ) : (
+                        <TableRow><TableCell colSpan={4} className="text-center py-12 text-xs italic text-muted-foreground">No cities found in database.</TableCell></TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                </CardContent>
               </Card>
             </div>
           </main>
