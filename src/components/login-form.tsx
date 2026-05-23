@@ -151,7 +151,7 @@ export function LoginForm() {
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
               ) : (
                 <>
-                  {isRegistering ? "Create Account" : "Secure Login"}
+                  {isRegistering ? "HOME PAGE" : "Secure Login"}
                   {isRegistering ? <UserPlus className="w-4 h-4 ml-2" /> : <ArrowRight className="w-4 h-4 ml-2" />}
                 </>
               )}
