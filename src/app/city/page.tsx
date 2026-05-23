@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -52,15 +51,19 @@ export default function CityManagementPage() {
   const { user } = useUser();
   const router = useRouter();
   
+  const userName = React.useMemo(() => {
+    if (!user?.email) return "USER";
+    return user.email.split('@')[0].toUpperCase();
+  }, [user]);
+
   const [cityName, setCityName] = React.useState("");
   const [cityCode, setCityCode] = React.useState("");
   const [isAdding, setIsAdding] = React.useState(false);
 
-  // Simple query without orderBy to avoid index issues
   const citiesQuery = React.useMemo(() => query(collection(db, "cities"), limit(100)), [db]);
   const { data: cities, loading: loadingCities } = useCollection(citiesQuery);
 
-  const logAction = (actionName: string, detailText?: string) => {
+  const logAction = React.useCallback((actionName: string, detailText?: string) => {
     if (!user || !db) return;
     addDoc(collection(db, "userActivity"), {
       userId: user.uid,
@@ -69,7 +72,7 @@ export default function CityManagementPage() {
       details: detailText || `Clicked: ${actionName}`,
       timestamp: serverTimestamp(),
     }).catch(() => {});
-  };
+  }, [user, db]);
 
   const handleAddCity = (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,7 +99,6 @@ export default function CityManagementPage() {
         setIsAdding(false);
       })
       .catch(async (error) => {
-        console.error("Save error:", error);
         const err = new FirestorePermissionError({ path: citiesRef.path, operation: 'create', requestResourceData: cityData });
         errorEmitter.emit('permission-error', err);
         setIsAdding(false);
@@ -130,7 +132,7 @@ export default function CityManagementPage() {
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" />
             </div>
-            <span className="font-bold text-xl uppercase tracking-wider text-white">PORTAL ADMIN</span>
+            <span className="font-bold text-lg tracking-wide uppercase text-white text-center break-all">{userName}</span>
           </SidebarHeader>
           <SidebarContent className="px-2">
             <SidebarGroup>

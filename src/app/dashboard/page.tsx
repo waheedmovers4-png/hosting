@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -35,7 +34,6 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth, useUser, useFirestore } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
@@ -46,6 +44,11 @@ export default function DashboardPage() {
   const { user } = useUser();
   const db = useFirestore();
   const router = useRouter();
+
+  const userName = React.useMemo(() => {
+    if (!user?.email) return "USER";
+    return user.email.split('@')[0].toUpperCase();
+  }, [user]);
 
   const logAction = React.useCallback((actionName: string) => {
     if (!user || !db) return;
@@ -78,7 +81,7 @@ export default function DashboardPage() {
                 data-ai-hint="company logo"
               />
             </div>
-            <span className="font-bold text-xl tracking-wide uppercase text-white">KHICANTT USER</span>
+            <span className="font-bold text-lg tracking-wide uppercase text-white text-center break-all">{userName}</span>
           </SidebarHeader>
           
           <SidebarContent className="px-2">

@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -21,12 +20,8 @@ import {
   Plus,
   LogOut,
   Package,
-  Printer,
-  Save,
   Truck,
-  User,
   MapPin,
-  CreditCard,
   Maximize2,
   PlusCircle,
   ClipboardList,
@@ -38,15 +33,14 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { useAuth, useFirestore, useUser, useCollection } from "@/firebase";
-import { collection, addDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, query, limit } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
@@ -58,6 +52,11 @@ export default function BookingPage() {
   const db = useFirestore();
   const auth = useAuth();
   const router = useRouter();
+
+  const userName = React.useMemo(() => {
+    if (!user?.email) return "USER";
+    return user.email.split('@')[0].toUpperCase();
+  }, [user]);
 
   // Form State
   const [customerType, setCustomerType] = React.useState("walk-in");
@@ -100,10 +99,10 @@ export default function BookingPage() {
 
   const [isSaving, setIsSaving] = React.useState(false);
 
-  const citiesQuery = React.useMemo(() => query(collection(db, "cities"), orderBy("name", "asc")), [db]);
+  const citiesQuery = React.useMemo(() => query(collection(db, "cities"), limit(100)), [db]);
   const { data: cities } = useCollection(citiesQuery);
 
-  const logAction = (actionName: string, detailText?: string) => {
+  const logAction = React.useCallback((actionName: string, detailText?: string) => {
     if (!user || !db) return;
     addDoc(collection(db, "userActivity"), {
       userId: user.uid,
@@ -112,7 +111,7 @@ export default function BookingPage() {
       details: detailText || `Clicked: ${actionName}`,
       timestamp: serverTimestamp(),
     }).catch(() => {});
-  };
+  }, [user, db]);
 
   const handleSave = (isPrint = false) => {
     if (!user || !db) {
@@ -196,7 +195,7 @@ export default function BookingPage() {
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" />
             </div>
-            <span className="font-bold text-xl uppercase tracking-wider text-white">KHICANTT USER</span>
+            <span className="font-bold text-lg tracking-wide uppercase text-white text-center break-all">{userName}</span>
           </SidebarHeader>
           <SidebarContent className="px-2">
             <SidebarGroup>

@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -58,6 +57,11 @@ export default function UserManagementPage() {
   const { user: currentUser } = useUser();
   const router = useRouter();
   
+  const userNameHeader = React.useMemo(() => {
+    if (!currentUser?.email) return "USER";
+    return currentUser.email.split('@')[0].toUpperCase();
+  }, [currentUser]);
+
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -69,7 +73,6 @@ export default function UserManagementPage() {
   const [selectedUser, setSelectedUser] = React.useState<any>(null);
   const [showPassword, setShowPassword] = React.useState<Record<string, boolean>>({});
 
-  // Fail-safe queries without sorting
   const systemUsersQuery = React.useMemo(() => query(collection(db, "systemUsers"), limit(100)), [db]);
   const citiesQuery = React.useMemo(() => query(collection(db, "cities"), limit(100)), [db]);
 
@@ -82,7 +85,7 @@ export default function UserManagementPage() {
     }
   }, [cities, branch]);
 
-  const logAction = (actionName: string, detailText?: string) => {
+  const logAction = React.useCallback((actionName: string, detailText?: string) => {
     if (!currentUser || !db) return;
     addDoc(collection(db, "userActivity"), {
       userId: currentUser.uid,
@@ -91,7 +94,7 @@ export default function UserManagementPage() {
       details: detailText || `Clicked: ${actionName}`,
       timestamp: serverTimestamp(),
     }).catch(() => {});
-  };
+  }, [currentUser, db]);
 
   const handleAddUser = (e: React.FormEvent) => {
     e.preventDefault();
@@ -202,7 +205,7 @@ export default function UserManagementPage() {
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" />
             </div>
-            <span className="font-bold text-xl uppercase tracking-wider text-white">PORTAL ADMIN</span>
+            <span className="font-bold text-lg tracking-wide uppercase text-white text-center break-all">{userNameHeader}</span>
           </SidebarHeader>
           <SidebarContent className="px-2">
             <SidebarGroup>

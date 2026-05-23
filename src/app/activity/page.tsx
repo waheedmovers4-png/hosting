@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from "react";
@@ -37,7 +36,7 @@ import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { useAuth, useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, query, orderBy, limit, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, limit, addDoc, serverTimestamp } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -49,6 +48,11 @@ export default function ActivityPage() {
   const router = useRouter();
   const [ipAddress, setIpAddress] = React.useState("Detecting...");
 
+  const userNameHeader = React.useMemo(() => {
+    if (!user?.email) return "USER";
+    return user.email.split('@')[0].toUpperCase();
+  }, [user]);
+
   React.useEffect(() => {
     fetch('https://api.ipify.org?format=json')
       .then(res => res.json())
@@ -57,17 +61,17 @@ export default function ActivityPage() {
   }, []);
 
   const activityQuery = React.useMemo(() => {
-    return query(collection(db, "userActivity"), orderBy("timestamp", "desc"), limit(50));
+    return query(collection(db, "userActivity"), limit(50));
   }, [db]);
 
   const sessionsQuery = React.useMemo(() => {
-    return query(collection(db, "userSessions"), orderBy("lastActive", "desc"));
+    return query(collection(db, "userSessions"), limit(50));
   }, [db]);
 
   const { data: activities } = useCollection(activityQuery);
   const { data: sessions } = useCollection(sessionsQuery);
 
-  const logAction = async (actionName: string) => {
+  const logAction = React.useCallback((actionName: string) => {
     if (!user) return;
     addDoc(collection(db, "userActivity"), {
       userId: user.uid,
@@ -78,7 +82,7 @@ export default function ActivityPage() {
       ip: ipAddress,
       timestamp: serverTimestamp(),
     }).catch(() => {});
-  };
+  }, [user, ipAddress]);
 
   const handleSignOut = async () => {
     await signOut(auth);
@@ -91,9 +95,9 @@ export default function ActivityPage() {
         <Sidebar variant="sidebar" className="border-none bg-[#3b5998] text-white">
           <SidebarHeader className="p-6 flex flex-col items-center gap-4">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
-              <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" data-ai-hint="company logo" />
+              <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" />
             </div>
-            <span className="font-bold text-xl tracking-wide uppercase text-white">KHICANTT USER</span>
+            <span className="font-bold text-lg tracking-wide uppercase text-white text-center break-all">{userNameHeader}</span>
           </SidebarHeader>
           
           <SidebarContent className="px-2">
