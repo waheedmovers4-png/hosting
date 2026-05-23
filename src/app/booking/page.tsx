@@ -29,7 +29,9 @@ import {
   CreditCard,
   Maximize2,
   PlusCircle,
-  ClipboardList
+  ClipboardList,
+  Users,
+  Activity
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -152,7 +154,7 @@ export default function BookingPage() {
       pieces,
       discount,
       saleTax,
-      totalAmount: 0, // Should be calculated
+      totalAmount: 0, 
       status: "NEW BOOKED",
       createdAt: serverTimestamp(),
       createdBy: user.uid,
@@ -164,7 +166,6 @@ export default function BookingPage() {
         toast({ title: "Success", description: isPrint ? "Booking saved and ready to print." : "Booking saved successfully." });
         logAction("Save Booking", `Created Booking for ${senderName}`);
         if (!isPrint) {
-          // Reset form or redirect
           router.push("/dashboard");
         }
         setIsSaving(false);
@@ -212,6 +213,72 @@ export default function BookingPage() {
                     <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md shadow-sm">
                       <Plus className="w-5 h-5" />
                       <span>New Booking</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Operations</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Package className="w-5 h-5" />
+                      <span>View All Bookings</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Truck className="w-5 h-5" />
+                      <span>Dispatch</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Management</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/users" onClick={() => logAction("Users")}>
+                        <Users className="w-5 h-5" />
+                        <span>User Management</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/city" onClick={() => logAction("Cities")}>
+                        <MapPin className="w-5 h-5" />
+                        <span>City Management</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/activity" onClick={() => logAction("Activity")}>
+                        <Activity className="w-5 h-5" />
+                        <span>User Activity</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Reports</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <ClipboardList className="w-5 h-5" />
+                      <span>Reports</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
@@ -371,7 +438,7 @@ export default function BookingPage() {
                   <div className="text-xs font-bold uppercase tracking-wider">Item Details (0)</div>
                 </CardHeader>
                 <CardContent className="p-4 space-y-3 flex-1">
-                  <Select value={productType} onValueChange={setProductType}><SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Select Product Type" /></SelectTrigger><SelectContent><SelectItem value="General">General Parcel</SelectItem></SelectContent></Select>
+                  <Select productType={productType} onValueChange={setProductType}><SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Select Product Type" /></SelectTrigger><SelectContent><SelectItem value="General">General Parcel</SelectItem></SelectContent></Select>
                   <Input value={itemDetail} onChange={(e) => setItemDetail(e.target.value)} placeholder="Item Detail" className="h-9 text-xs" />
                   <Input value={specialInstruction} onChange={(e) => setSpecialInstruction(e.target.value)} placeholder="Special Instruction" className="h-9 text-xs" />
                   <div className="space-y-1 pt-1">

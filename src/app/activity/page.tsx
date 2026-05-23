@@ -22,7 +22,12 @@ import {
   LogOut,
   Activity,
   Smartphone,
-  Laptop
+  Laptop,
+  Users,
+  MapPin,
+  Truck,
+  ClipboardList,
+  Package
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -107,6 +112,70 @@ export default function ActivityPage() {
                         <Plus className="w-5 h-5" />
                         <span>New Booking</span>
                       </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Operations</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Package className="w-5 h-5" />
+                      <span>View All Bookings</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Truck className="w-5 h-5" />
+                      <span>Dispatch</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Management</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/users" onClick={() => logAction("Users")}>
+                        <Users className="w-5 h-5" />
+                        <span>User Management</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/city" onClick={() => logAction("Cities")}>
+                        <MapPin className="w-5 h-5" />
+                        <span>City Management</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md shadow-sm">
+                      <Activity className="w-5 h-5" />
+                      <span>User Activity</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Reports</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <ClipboardList className="w-5 h-5" />
+                      <span>Reports</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>

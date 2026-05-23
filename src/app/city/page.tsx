@@ -21,7 +21,13 @@ import {
   Plus,
   LogOut,
   PlusCircle,
-  Trash2
+  Trash2,
+  Users,
+  MapPin,
+  Activity,
+  Truck,
+  ClipboardList,
+  Package
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -123,7 +129,7 @@ export default function CityManagementPage() {
           </SidebarHeader>
           <SidebarContent className="px-2">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Main</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Main</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -140,6 +146,70 @@ export default function CityManagementPage() {
                         <Plus className="w-5 h-5" />
                         <span>New Booking</span>
                       </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Operations</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Package className="w-5 h-5" />
+                      <span>View All Bookings</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Truck className="w-5 h-5" />
+                      <span>Dispatch</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Management</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/users" onClick={() => logAction("Users")}>
+                        <Users className="w-5 h-5" />
+                        <span>User Management</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md shadow-sm">
+                      <MapPin className="w-5 h-5" />
+                      <span>City Management</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/activity" onClick={() => logAction("Activity")}>
+                        <Activity className="w-5 h-5" />
+                        <span>User Activity</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Reports</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <ClipboardList className="w-5 h-5" />
+                      <span>Reports</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
