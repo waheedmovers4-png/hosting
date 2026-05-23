@@ -59,16 +59,20 @@ export function LoginForm() {
       const userRef = doc(db, "systemUsers", userId);
       const userSnap = await getDoc(userRef);
 
+      const userData = {
+        name: email.split('@')[0].toUpperCase(),
+        email: email,
+        role: "ADMIN",
+        branch: "KHI-CANTT",
+        password: password || "********", 
+        lastLogin: serverTimestamp(),
+      };
+
       if (!userSnap.exists()) {
         await setDoc(userRef, {
-          name: email.split('@')[0].toUpperCase(),
-          email: email,
-          role: "ADMIN",
-          branch: "KHI-CANTT",
-          password: password || "********", 
+          ...userData,
           createdAt: serverTimestamp(),
-          lastLogin: serverTimestamp(),
-        }, { merge: true });
+        });
       } else {
         await setDoc(userRef, { lastLogin: serverTimestamp() }, { merge: true });
       }
@@ -119,10 +123,11 @@ export function LoginForm() {
     } catch (error: any) {
       console.error("Auth Error:", error);
       let errorMessage = "An unexpected error occurred.";
-      if (error.code === 'auth/invalid-credential') {
+      if (error.code === 'auth/email-already-in-use') {
+        errorMessage = "This email is already in use. Please sign in instead.";
+        setIsRegistering(false); // Switch to login mode
+      } else if (error.code === 'auth/invalid-credential') {
         errorMessage = "Invalid email or password.";
-      } else if (error.code === 'auth/email-already-in-use') {
-        errorMessage = "This email is already in use.";
       } else if (error.code === 'auth/user-not-found') {
         errorMessage = "No account found with this email.";
       } else if (error.code === 'auth/wrong-password') {

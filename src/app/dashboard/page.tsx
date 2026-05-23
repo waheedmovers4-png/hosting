@@ -59,7 +59,7 @@ export default function DashboardPage() {
       userName: user.email || user.uid,
       action: "NAVIGATED",
       details: `Clicked: ${actionName}`,
-      device: `${navigator.platform}`,
+      device: `Desktop`,
       ip: ipAddress,
       timestamp: serverTimestamp(),
     });
@@ -74,7 +74,7 @@ export default function DashboardPage() {
     <SidebarProvider>
       <div className="flex h-screen w-full bg-[#f0f2f5]">
         <Sidebar variant="sidebar" className="border-none bg-[#3b5998] text-white">
-          <SidebarHeader className="p-6 flex flex-col items-center gap-4 border-none">
+          <SidebarHeader className="p-6 flex flex-col items-center gap-4">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image 
                 src="https://picsum.photos/seed/monument/200/200" 
@@ -93,9 +93,9 @@ export default function DashboardPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-md">
+                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md">
                       <LayoutDashboard className="w-5 h-5" />
-                      <span className="font-medium">Dashboard</span>
+                      <span>Dashboard</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
@@ -199,10 +199,6 @@ export default function DashboardPage() {
                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                 LIVE
               </div>
-              <button onClick={handleSignOut} className="flex items-center gap-1 text-sm font-bold text-red-500 hover:text-red-600">
-                <LogOut className="w-4 h-4" />
-                <span>Logout</span>
-              </button>
               <Select defaultValue="khi-cantt">
                 <SelectTrigger className="w-32 h-8 text-[10px] font-bold uppercase bg-gray-50">
                   <SelectValue placeholder="KHI-CANTT" />
