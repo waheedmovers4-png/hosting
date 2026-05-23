@@ -1,3 +1,4 @@
+
 import { DashboardContent } from "@/components/dashboard-content";
 import { 
   SidebarProvider, 
@@ -12,12 +13,12 @@ import {
 } from "@/components/ui/sidebar";
 import { 
   LayoutDashboard, 
-  Ship, 
-  Plane, 
+  ClipboardList, 
+  BarChart3, 
   Settings, 
   LogOut, 
-  Search,
-  User,
+  Users,
+  MapPin,
   Bell,
   Package
 } from "lucide-react";
@@ -46,30 +47,30 @@ export default function DashboardPage() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Shipments">
-                  <Ship />
-                  <span>Sea Logistics</span>
+                <SidebarMenuButton tooltip="Booking">
+                  <ClipboardList />
+                  <span>Booking</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Air Cargo">
-                  <Plane />
-                  <span>Air Cargo</span>
+                <SidebarMenuButton tooltip="Reports">
+                  <BarChart3 />
+                  <span>Reports</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Global Tracking">
-                  <Search />
-                  <span>Global Track</span>
+                <SidebarMenuButton tooltip="Cities">
+                  <MapPin />
+                  <span>Cities</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <div className="my-4 px-2">
                 <Separator />
               </div>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Profile">
-                  <User />
-                  <span>User Profile</span>
+                <SidebarMenuButton tooltip="Users">
+                  <Users />
+                  <span>User Management</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
