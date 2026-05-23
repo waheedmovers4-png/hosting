@@ -9,7 +9,7 @@ import {
   SidebarMenu, 
   SidebarMenuItem, 
   SidebarMenuButton,
-  SidebarInset,
+  SidebarInset, 
   SidebarTrigger,
   SidebarGroup,
   SidebarGroupLabel,
@@ -39,8 +39,8 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { useAuth, useFirestore, useUser, useCollection } from "@/firebase";
-import { collection, addDoc, serverTimestamp, query, limit } from "firebase/firestore";
+import { useAuth, useFirestore, useUser, useCollection, useDoc } from "@/firebase";
+import { collection, addDoc, serverTimestamp, query, limit, doc } from "firebase/firestore";
 import { toast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
@@ -53,10 +53,16 @@ export default function BookingPage() {
   const auth = useAuth();
   const router = useRouter();
 
+  // Fetch current user profile to check role
+  const userProfileRef = React.useMemo(() => (user ? doc(db, "systemUsers", user.uid) : null), [db, user]);
+  const { data: userProfile } = useDoc(userProfileRef);
+  const isAdmin = userProfile?.role === "ADMIN";
+
   const userName = React.useMemo(() => {
+    if (userProfile?.name) return userProfile.name.toUpperCase();
     if (!user?.email) return "USER";
     return user.email.split('@')[0].toUpperCase();
-  }, [user]);
+  }, [user, userProfile]);
 
   // Form State
   const [customerType, setCustomerType] = React.useState("walk-in");
@@ -258,37 +264,39 @@ export default function BookingPage() {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Management</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/users" onClick={() => logAction("Users")}>
-                        <Users className="w-5 h-5" />
-                        <span>User Management</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/city" onClick={() => logAction("Cities")}>
-                        <MapPin className="w-5 h-5" />
-                        <span>City Management</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/activity" onClick={() => logAction("Activity")}>
-                        <Activity className="w-5 h-5" />
-                        <span>User Activity</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+            {isAdmin && (
+              <SidebarGroup>
+                <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Management</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                        <Link href="/users" onClick={() => logAction("Users")}>
+                          <Users className="w-5 h-5" />
+                          <span>User Management</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                        <Link href="/city" onClick={() => logAction("Cities")}>
+                          <MapPin className="w-5 h-5" />
+                          <span>City Management</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                        <Link href="/activity" onClick={() => logAction("Activity")}>
+                          <Activity className="w-5 h-5" />
+                          <span>User Activity</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
 
             <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Reports</SidebarGroupLabel>

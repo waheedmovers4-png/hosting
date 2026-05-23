@@ -35,8 +35,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
-import { useAuth, useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, query, limit, addDoc, serverTimestamp } from "firebase/firestore";
+import { useAuth, useFirestore, useCollection, useUser, useDoc } from "@/firebase";
+import { collection, query, limit, addDoc, serverTimestamp, doc } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -46,12 +46,19 @@ export default function ActivityPage() {
   const auth = useAuth();
   const { user } = useUser();
   const router = useRouter();
+
+  // Fetch current user profile to check role
+  const userProfileRef = React.useMemo(() => (user ? doc(db, "systemUsers", user.uid) : null), [db, user]);
+  const { data: userProfile } = useDoc(userProfileRef);
+  const isAdmin = userProfile?.role === "ADMIN";
+
   const [ipAddress, setIpAddress] = React.useState("Detecting...");
 
   const userNameHeader = React.useMemo(() => {
+    if (userProfile?.name) return userProfile.name.toUpperCase();
     if (!user?.email) return "USER";
     return user.email.split('@')[0].toUpperCase();
-  }, [user]);
+  }, [user, userProfile]);
 
   React.useEffect(() => {
     fetch('https://api.ipify.org?format=json')
@@ -163,35 +170,37 @@ export default function ActivityPage() {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Management</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/users" onClick={() => logAction("Users")}>
-                        <Users className="w-5 h-5" />
-                        <span>User Management</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
-                      <Link href="/city" onClick={() => logAction("Cities")}>
-                        <MapPin className="w-5 h-5" />
-                        <span>City Management</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md shadow-sm">
-                      <Activity className="w-5 h-5" />
-                      <span>User Activity</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+            {isAdmin && (
+              <SidebarGroup>
+                <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Management</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                        <Link href="/users" onClick={() => logAction("Users")}>
+                          <Users className="w-5 h-5" />
+                          <span>User Management</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                        <Link href="/city" onClick={() => logAction("Cities")}>
+                          <MapPin className="w-5 h-5" />
+                          <span>City Management</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md shadow-sm">
+                        <Activity className="w-5 h-5" />
+                        <span>User Activity</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
 
             <SidebarGroup>
               <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Reports</SidebarGroupLabel>
