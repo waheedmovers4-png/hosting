@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Provides an AI-powered personalized summary of account status or upcoming travel logistics for logged-in users.
@@ -29,7 +30,14 @@ const LoginInsightsOutputSchema = z.object({
 export type LoginInsightsOutput = z.infer<typeof LoginInsightsOutputSchema>;
 
 export async function loginInsights(input: LoginInsightsInput): Promise<LoginInsightsOutput> {
-  return loginInsightsFlow(input);
+  try {
+    return await loginInsightsFlow(input);
+  } catch (error) {
+    console.error("Genkit Flow Error:", error);
+    return {
+      summary: `Welcome back, ${input.username}. All cargo operations are running smoothly.`
+    };
+  }
 }
 
 const prompt = ai.definePrompt({

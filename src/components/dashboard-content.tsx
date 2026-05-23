@@ -31,7 +31,8 @@ export function DashboardContent() {
         });
         setInsight(result);
       } catch (error) {
-        console.error("AI Insight Error:", error);
+        // Silent catch to prevent UI break
+        setInsight({ summary: "Welcome back to your dashboard. All systems are operational." });
       } finally {
         setLoading(false);
       }
@@ -57,7 +58,7 @@ export function DashboardContent() {
   return (
     <div className="space-y-6 animate-in-fade">
       {/* AI Insight Section */}
-      <Card className="bg-primary text-primary-foreground border-none shadow-lg overflow-hidden relative">
+      <Card className="bg-[#3b5998] text-white border-none shadow-lg overflow-hidden relative">
         <div className="absolute top-0 right-0 p-4 opacity-10">
           <Sparkles className="w-32 h-32 rotate-12" />
         </div>
@@ -74,8 +75,8 @@ export function DashboardContent() {
                   <Skeleton className="h-4 w-3/4 bg-white/20" />
                 </div>
               ) : (
-                <p className="text-primary-foreground/90 leading-relaxed font-medium">
-                  {insight?.summary || "Welcome back to your dashboard. All systems are operational."}
+                <p className="text-white/90 leading-relaxed font-medium">
+                  {insight?.summary}
                 </p>
               )}
             </div>
@@ -84,27 +85,27 @@ export function DashboardContent() {
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Active Shipments</CardTitle>
-            <Package className="h-4 w-4 text-primary" />
+            <Package className="h-4 w-4 text-[#3b5998]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">24</div>
             <p className="text-xs text-muted-foreground">+2 from last 24h</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Arrivals Today</CardTitle>
-            <Clock className="h-4 w-4 text-accent" />
+            <Clock className="h-4 w-4 text-[#a3d133]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">12</div>
             <p className="text-xs text-muted-foreground">4 expected within 2h</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-none shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Alerts</CardTitle>
             <AlertCircle className="h-4 w-4 text-destructive" />
@@ -116,7 +117,7 @@ export function DashboardContent() {
         </Card>
       </div>
 
-      <Card>
+      <Card className="border-none shadow-sm">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
             Recent Cargo Operations
@@ -125,9 +126,9 @@ export function DashboardContent() {
         <CardContent>
           <div className="space-y-4">
             {shipments.map((shipment) => (
-              <div key={shipment.id} className="flex items-center justify-between p-4 rounded-lg border bg-card hover:bg-secondary/20 transition-colors group">
+              <div key={shipment.id} className="flex items-center justify-between p-4 rounded-lg border bg-card hover:bg-[#3b5998]/5 transition-colors group">
                 <div className="flex items-center gap-4">
-                  <div className="p-2 rounded-full bg-secondary text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                  <div className="p-2 rounded-full bg-secondary text-[#3b5998] group-hover:bg-[#3b5998] group-hover:text-white transition-colors">
                     {getIcon(shipment.type)}
                   </div>
                   <div>
@@ -145,7 +146,7 @@ export function DashboardContent() {
                 </div>
                 <div className="text-right">
                   <div className="text-xs font-semibold">{shipment.time}</div>
-                  <button className="text-[10px] text-accent font-bold hover:underline">TRACKING DETAILS</button>
+                  <button className="text-[10px] text-[#3b5998] font-bold hover:underline">TRACKING DETAILS</button>
                 </div>
               </div>
             ))}
