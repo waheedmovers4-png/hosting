@@ -45,7 +45,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth, useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, addDoc, serverTimestamp, query, orderBy, deleteDoc, doc, updateDoc } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, query, orderBy, deleteDoc, doc, updateDoc, limit } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
@@ -69,10 +69,11 @@ export default function UserManagementPage() {
   const [selectedUser, setSelectedUser] = React.useState<any>(null);
   const [showPassword, setShowPassword] = React.useState<Record<string, boolean>>({});
 
-  const usersQuery = React.useMemo(() => query(collection(db, "systemUsers"), orderBy("createdAt", "desc")), [db]);
+  // Memoized query to prevent unnecessary re-renders
+  const usersQuery = React.useMemo(() => query(collection(db, "systemUsers"), limit(100)), [db]);
   const citiesQuery = React.useMemo(() => query(collection(db, "cities"), orderBy("name", "asc")), [db]);
 
-  const { data: systemUsers, loading: loadingUsers } = useCollection(usersQuery);
+  const { data: systemUsers, loading: loadingUsers } = useCollection(systemUsersQuery);
   const { data: cities } = useCollection(citiesQuery);
 
   React.useEffect(() => {
@@ -109,6 +110,7 @@ export default function UserManagementPage() {
         role,
         branch,
         createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
     };
 
     addDoc(usersRef, userData)
@@ -143,7 +145,8 @@ export default function UserManagementPage() {
         name: selectedUser.name.toUpperCase().trim(),
         role: selectedUser.role,
         branch: selectedUser.branch,
-        password: selectedUser.password
+        password: selectedUser.password,
+        updatedAt: serverTimestamp(),
     };
 
     updateDoc(userRef, updateData)

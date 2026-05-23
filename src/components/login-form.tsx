@@ -55,7 +55,6 @@ export function LoginForm() {
   }, []);
 
   const syncUserToFirestore = (userId: string, email: string, password?: string) => {
-    // Non-blocking sync to prevent loading hang
     const userRef = doc(db, "systemUsers", userId);
     setDoc(userRef, {
       name: email.split('@')[0].toUpperCase(),
@@ -65,6 +64,7 @@ export function LoginForm() {
       password: password || "********", 
       lastLogin: serverTimestamp(),
       updatedAt: serverTimestamp(),
+      createdAt: serverTimestamp(), // Added to fix sorting issues
     }, { merge: true }).catch(err => console.warn("Firestore sync error:", err));
   };
 
@@ -102,7 +102,6 @@ export function LoginForm() {
           description: "Welcome back to cargo portal.",
         });
       }
-      // Immediate push to dashboard
       router.push("/dashboard");
     } catch (error: any) {
       console.error("Auth Error:", error);
@@ -120,7 +119,7 @@ export function LoginForm() {
         title: "Authentication Failed",
         description: errorMessage,
       });
-      setIsLoading(false); // Only stop loading if navigation didn't happen
+      setIsLoading(false);
     }
   }
 

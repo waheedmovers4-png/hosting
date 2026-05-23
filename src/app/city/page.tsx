@@ -39,7 +39,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { useAuth, useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, addDoc, serverTimestamp, query, orderBy, deleteDoc, doc } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, query, orderBy, deleteDoc, doc, limit } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
@@ -56,7 +56,8 @@ export default function CityManagementPage() {
   const [cityCode, setCityCode] = React.useState("");
   const [isAdding, setIsAdding] = React.useState(false);
 
-  const citiesQuery = React.useMemo(() => query(collection(db, "cities"), orderBy("name", "asc")), [db]);
+  // Simplified query to ensure data visibility
+  const citiesQuery = React.useMemo(() => query(collection(db, "cities"), limit(100)), [db]);
   const { data: cities, loading: loadingCities } = useCollection(citiesQuery);
 
   const logAction = (actionName: string, detailText?: string) => {
