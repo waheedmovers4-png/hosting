@@ -24,8 +24,6 @@ import {
   Map,
   PlusCircle,
   Trash2,
-  Building2,
-  Globe,
   Users
 } from "lucide-react";
 import Link from "next/link";
@@ -128,7 +126,7 @@ export default function CityManagementPage() {
           </SidebarHeader>
           <SidebarContent className="px-2">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Main</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Main</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -151,7 +149,7 @@ export default function CityManagementPage() {
               </SidebarGroupContent>
             </SidebarGroup>
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Management</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -163,10 +161,16 @@ export default function CityManagementPage() {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive className="bg-white text-[#3b5998] rounded-md">
-                      <Link href="/city">
-                        <Map className="w-5 h-5" />
-                        <span>City Management</span>
+                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md">
+                      <Map className="w-5 h-5" />
+                      <span>City Management</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/activity" onClick={() => logAction("Activity")}>
+                        <Activity className="w-5 h-5" />
+                        <span>User Activity</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -190,17 +194,17 @@ export default function CityManagementPage() {
           <main className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-4">
               <Card className="border-none shadow-sm">
-                <CardHeader className="bg-[#3b5998] text-white py-3 px-4"><CardTitle className="text-sm font-bold flex items-center gap-2 uppercase"><PlusCircle className="w-4 h-4" /> Add City</CardTitle></CardHeader>
+                <CardHeader className="bg-[#3b5998] text-white py-3 px-4"><CardTitle className="text-sm font-bold flex items-center gap-2 uppercase tracking-wider"><PlusCircle className="w-4 h-4" /> Add City</CardTitle></CardHeader>
                 <CardContent className="p-6"><form onSubmit={handleAddCity} className="space-y-4">
-                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase text-muted-foreground">City Name</label><Input placeholder="KARACHI" value={cityName} onChange={(e) => setCityName(e.target.value)} className="h-10 text-xs font-semibold uppercase" /></div>
-                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase text-muted-foreground">City Code</label><Input placeholder="KHI" value={cityCode} onChange={(e) => setCityCode(e.target.value)} className="h-10 text-xs font-semibold uppercase" /></div>
+                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase">City Name</label><Input placeholder="KARACHI" value={cityName} onChange={(e) => setCityName(e.target.value)} className="h-10 text-xs font-semibold uppercase" /></div>
+                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase">City Code</label><Input placeholder="KHI" value={cityCode} onChange={(e) => setCityCode(e.target.value)} className="h-10 text-xs font-semibold uppercase" /></div>
                   <Button type="submit" disabled={isAdding} className="w-full bg-[#a3d133] text-[#3b5998] font-bold h-10 text-xs uppercase">{isAdding ? "Adding..." : "Add Permanent"}</Button>
                 </form></CardContent>
               </Card>
             </div>
             <div className="lg:col-span-8">
               <Card className="border-none shadow-sm overflow-hidden">
-                <CardHeader className="bg-gray-50 border-b flex flex-row items-center justify-between"><CardTitle className="text-sm font-bold text-gray-700 uppercase flex items-center gap-2"><Map className="w-4 h-4 text-[#3b5998]" /> Cities</CardTitle><span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-2 py-1 rounded-full">TOTAL: {cities?.length || 0}</span></CardHeader>
+                <CardHeader className="bg-gray-50 border-b flex flex-row items-center justify-between"><CardTitle className="text-sm font-bold text-gray-700 uppercase tracking-wider">Registered Cities</CardTitle><span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-2 py-1 rounded-full">TOTAL: {cities?.length || 0}</span></CardHeader>
                 <CardContent className="p-0"><Table><TableHeader><TableRow className="bg-gray-50/50"><TableHead className="text-[10px] font-bold uppercase">No.</TableHead><TableHead className="text-[10px] font-bold uppercase">City</TableHead><TableHead className="text-[10px] font-bold uppercase">Code</TableHead><TableHead className="text-[10px] font-bold uppercase text-right">Actions</TableHead></TableRow></TableHeader>
                   <TableBody>
                     {loadingCities ? (<TableRow><TableCell colSpan={4} className="text-center py-8 text-xs italic">Loading...</TableCell></TableRow>) : cities?.map((city: any, i: number) => (

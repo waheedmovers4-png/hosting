@@ -26,13 +26,9 @@ import {
   PlusCircle,
   Eye,
   Trash2,
-  User,
   ShieldCheck,
-  Mail,
-  Lock,
-  EyeOff,
-  ArrowLeft,
-  Save
+  Save,
+  ArrowLeft
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -64,7 +60,6 @@ export default function UserManagementPage() {
 
   const [isEditing, setIsEditing] = React.useState(false);
   const [selectedUser, setSelectedUser] = React.useState<any>(null);
-  const [showPassword, setShowPassword] = React.useState(false);
 
   const usersQuery = React.useMemo(() => collection(db, "systemUsers"), [db]);
   const citiesQuery = React.useMemo(() => query(collection(db, "cities"), orderBy("name", "asc")), [db]);
@@ -80,23 +75,12 @@ export default function UserManagementPage() {
 
   const logAction = (actionName: string, detailText?: string) => {
     if (!currentUser || !db) return;
-    const activityRef = collection(db, "userActivity");
-    const activityData = {
+    addDoc(collection(db, "userActivity"), {
       userId: currentUser.uid,
       userName: currentUser.email || currentUser.uid,
       action: detailText ? "ACTION" : "NAVIGATED",
       details: detailText || `Clicked: ${actionName}`,
-      device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
-      ip: "Real-time",
       timestamp: serverTimestamp(),
-    };
-    addDoc(activityRef, activityData).catch(async () => {
-       const permissionError = new FirestorePermissionError({
-          path: activityRef.path,
-          operation: 'create',
-          requestResourceData: activityData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
     });
   };
 
@@ -121,11 +105,11 @@ export default function UserManagementPage() {
 
     addDoc(usersRef, userData)
       .then(() => {
-        logAction("Add User", `Created new user profile: ${name} (${email})`);
+        logAction("Add User", `Created user: ${name}`);
         setName("");
         setEmail("");
         setPassword("");
-        toast({ title: "Success", description: "User registered permanently in database." });
+        toast({ title: "Success", description: "User registered permanently." });
         setIsAdding(false);
       })
       .catch(async () => {
@@ -142,7 +126,6 @@ export default function UserManagementPage() {
   const handleEditClick = (u: any) => {
     setSelectedUser(u);
     setIsEditing(true);
-    setShowPassword(false);
   };
 
   const handleUpdateUser = () => {
@@ -158,7 +141,7 @@ export default function UserManagementPage() {
     updateDoc(userRef, updateData)
       .then(() => {
         logAction("Update User", `Updated user: ${selectedUser.name}`);
-        toast({ title: "Updated", description: "User profile updated successfully" });
+        toast({ title: "Updated", description: "Profile updated successfully" });
         setIsEditing(false);
         setSelectedUser(null);
       })
@@ -178,7 +161,7 @@ export default function UserManagementPage() {
     deleteDoc(userRef)
       .then(() => {
         logAction("Delete User", `Deleted user: ${userName}`);
-        toast({ title: "Deleted", description: "User has been removed" });
+        toast({ title: "Deleted", description: "User removed." });
         setIsEditing(false);
         setSelectedUser(null);
       })
@@ -200,11 +183,11 @@ export default function UserManagementPage() {
     <SidebarProvider>
       <div className="flex h-screen w-full bg-[#f0f2f5]">
         <Sidebar variant="sidebar" className="border-none bg-[#3b5998] text-white">
-          <SidebarHeader className="p-6 flex flex-col items-center gap-4 border-none">
+          <SidebarHeader className="p-6 flex flex-col items-center gap-4">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-white/20">
               <Image src="https://picsum.photos/seed/monument/200/200" alt="Logo" fill className="object-cover" />
             </div>
-            <span className="font-bold text-xl tracking-wide uppercase text-white">PORTAL ADMIN</span>
+            <span className="font-bold text-xl uppercase">PORTAL ADMIN</span>
           </SidebarHeader>
           <SidebarContent className="px-2">
             <SidebarGroup>
@@ -235,11 +218,9 @@ export default function UserManagementPage() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive className="bg-white text-[#3b5998] hover:bg-white/90 rounded-md">
-                      <Link href="/users">
-                        <Users className="w-5 h-5" />
-                        <span>User Management</span>
-                      </Link>
+                    <SidebarMenuButton isActive className="bg-white text-[#3b5998] rounded-md">
+                      <Users className="w-5 h-5" />
+                      <span>User Management</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
@@ -281,52 +262,42 @@ export default function UserManagementPage() {
           <main className="p-6">
             {isEditing && selectedUser ? (
               <div className="max-w-2xl mx-auto space-y-6">
-                <Button variant="ghost" onClick={() => setIsEditing(false)} className="text-[#3b5998] font-bold text-xs uppercase hover:bg-[#3b5998]/10">
+                <Button variant="ghost" onClick={() => setIsEditing(false)} className="text-[#3b5998] font-bold text-xs uppercase">
                   <ArrowLeft className="w-4 h-4 mr-2" /> Back to List
                 </Button>
                 <Card className="border-none shadow-sm overflow-hidden">
                   <CardHeader className="bg-[#3b5998] text-white py-4 px-6">
-                    <CardTitle className="text-lg font-bold flex items-center gap-2 uppercase tracking-wider">
-                      <User className="w-5 h-5" /> Profile: {selectedUser.email}
-                    </CardTitle>
+                    <CardTitle className="text-lg font-bold uppercase tracking-wider">Edit User Profile</CardTitle>
                   </CardHeader>
                   <CardContent className="p-8 space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Full Name</label>
+                        <label className="text-[10px] font-bold uppercase">Full Name</label>
                         <Input value={selectedUser.name} onChange={(e) => setSelectedUser({...selectedUser, name: e.target.value})} className="h-11 text-xs font-semibold" />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Role</label>
+                        <label className="text-[10px] font-bold uppercase">Role</label>
                         <Select value={selectedUser.role} onValueChange={(val) => setSelectedUser({...selectedUser, role: val})}>
                           <SelectTrigger className="h-11 text-xs font-semibold"><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="ADMIN">ADMIN</SelectItem>
-                            <SelectItem value="STAFF">STAFF</SelectItem>
-                            <SelectItem value="RIDER">RIDER</SelectItem>
-                          </SelectContent>
+                          <SelectContent><SelectItem value="ADMIN">ADMIN</SelectItem><SelectItem value="STAFF">STAFF</SelectItem><SelectItem value="RIDER">RIDER</SelectItem></SelectContent>
                         </Select>
                       </div>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Branch (Cities)</label>
+                        <label className="text-[10px] font-bold uppercase">Branch</label>
                         <Select value={selectedUser.branch} onValueChange={(val) => setSelectedUser({...selectedUser, branch: val})}>
                           <SelectTrigger className="h-11 text-xs font-semibold"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             {cities?.map((city: any) => (
                               <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
                             ))}
-                            {(!cities || cities.length === 0) && <SelectItem value="MAIN BRANCH">MAIN BRANCH</SelectItem>}
                           </SelectContent>
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Password</label>
-                        <div className="relative">
-                          <Input type={showPassword ? "text" : "password"} value={selectedUser.password || ""} onChange={(e) => setSelectedUser({...selectedUser, password: e.target.value})} className="h-11 text-xs font-semibold pr-12" />
-                          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-3.5 text-muted-foreground">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
-                        </div>
+                        <label className="text-[10px] font-bold uppercase">Password</label>
+                        <Input type="text" value={selectedUser.password || ""} onChange={(e) => setSelectedUser({...selectedUser, password: e.target.value})} className="h-11 text-xs font-semibold" />
                       </div>
                     </div>
                     <div className="flex gap-4 pt-6 border-t">
@@ -345,44 +316,30 @@ export default function UserManagementPage() {
                     </CardHeader>
                     <CardContent className="p-6">
                       <form onSubmit={handleAddUser} className="space-y-4">
-                        <div className="space-y-2">
-                          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Full Name</label>
-                          <Input placeholder="Staff Name" value={name} onChange={(e) => setName(e.target.value)} className="h-10 text-xs font-semibold" />
-                        </div>
-                        <div className="space-y-2">
-                          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Email Address</label>
-                          <Input type="email" placeholder="staff@cargo.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-10 text-xs font-semibold" />
-                        </div>
-                        <div className="space-y-2">
-                          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Password</label>
-                          <Input type="text" placeholder="Set Password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-10 text-xs font-semibold" />
-                        </div>
+                        <div className="space-y-2"><label className="text-[10px] font-bold uppercase">Full Name</label><Input placeholder="Staff Name" value={name} onChange={(e) => setName(e.target.value)} className="h-10 text-xs font-semibold" /></div>
+                        <div className="space-y-2"><label className="text-[10px] font-bold uppercase">Email Address</label><Input type="email" placeholder="staff@cargo.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-10 text-xs font-semibold" /></div>
+                        <div className="space-y-2"><label className="text-[10px] font-bold uppercase">Password</label><Input type="text" placeholder="Set Password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-10 text-xs font-semibold" /></div>
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Role</label>
+                            <label className="text-[10px] font-bold uppercase">Role</label>
                             <Select value={role} onValueChange={setRole}>
                               <SelectTrigger className="h-10 text-xs font-semibold"><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="ADMIN">ADMIN</SelectItem>
-                                <SelectItem value="STAFF">STAFF</SelectItem>
-                                <SelectItem value="RIDER">RIDER</SelectItem>
-                              </SelectContent>
+                              <SelectContent><SelectItem value="ADMIN">ADMIN</SelectItem><SelectItem value="STAFF">STAFF</SelectItem><SelectItem value="RIDER">RIDER</SelectItem></SelectContent>
                             </Select>
                           </div>
                           <div className="space-y-2">
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Branch</label>
+                            <label className="text-[10px] font-bold uppercase">Branch</label>
                             <Select value={branch} onValueChange={setBranch}>
                               <SelectTrigger className="h-10 text-xs font-semibold"><SelectValue /></SelectTrigger>
                               <SelectContent>
                                 {cities?.map((city: any) => (
                                   <SelectItem key={city.id} value={city.name}>{city.name}</SelectItem>
                                 ))}
-                                {(!cities || cities.length === 0) && <SelectItem value="MAIN BRANCH">MAIN BRANCH</SelectItem>}
                               </SelectContent>
                             </Select>
                           </div>
                         </div>
-                        <Button type="submit" disabled={isAdding} className="w-full bg-[#a3d133] hover:bg-[#8eb72a] text-[#3b5998] font-bold h-10 text-xs uppercase">{isAdding ? "Adding..." : "Add Permanent User"}</Button>
+                        <Button type="submit" disabled={isAdding} className="w-full bg-[#a3d133] text-[#3b5998] font-bold h-10 text-xs uppercase">{isAdding ? "Adding..." : "Add Permanent User"}</Button>
                       </form>
                     </CardContent>
                   </Card>
@@ -390,7 +347,7 @@ export default function UserManagementPage() {
                 <div className="lg:col-span-8">
                   <Card className="border-none shadow-sm overflow-hidden">
                     <CardHeader className="bg-gray-50 border-b flex flex-row items-center justify-between">
-                      <CardTitle className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#3b5998]" /> Registered Staff</CardTitle>
+                      <CardTitle className="text-sm font-bold text-gray-700 uppercase tracking-wider">Registered Staff</CardTitle>
                       <span className="text-[10px] font-bold text-[#3b5998] bg-[#3b5998]/10 px-2 py-1 rounded-full">TOTAL: {systemUsers?.length || 0}</span>
                     </CardHeader>
                     <CardContent className="p-0">
@@ -406,13 +363,11 @@ export default function UserManagementPage() {
                         <TableBody>
                           {loadingUsers ? (
                             <TableRow><TableCell colSpan={4} className="text-center py-8 text-xs italic">Loading...</TableCell></TableRow>
-                          ) : systemUsers?.length === 0 ? (
-                            <TableRow><TableCell colSpan={4} className="text-center py-8 text-xs italic">No users found.</TableCell></TableRow>
                           ) : (
                             systemUsers?.map((u: any) => (
                               <TableRow key={u.id} className="hover:bg-gray-50 transition-colors">
-                                <TableCell className="py-3"><div className="flex flex-col"><span className="text-xs font-bold text-gray-800 uppercase">{u.name}</span><span className="text-[10px] text-muted-foreground">{u.email}</span></div></TableCell>
-                                <TableCell className="py-3"><span className="text-[9px] font-bold px-2 py-0.5 rounded-full border bg-blue-50 text-blue-600 border-blue-100">{u.role}</span></TableCell>
+                                <TableCell className="py-3"><div className="flex flex-col"><span className="text-xs font-bold uppercase">{u.name}</span><span className="text-[10px] text-muted-foreground">{u.email}</span></div></TableCell>
+                                <TableCell className="py-3"><span className="text-[9px] font-bold px-2 py-0.5 rounded-full border bg-blue-50 text-blue-600">{u.role}</span></TableCell>
                                 <TableCell className="py-3 text-[10px] font-semibold text-gray-600 uppercase">{u.branch}</TableCell>
                                 <TableCell className="py-3 text-right"><Button variant="ghost" size="icon" onClick={() => handleEditClick(u)} className="h-8 w-8 text-[#3b5998] hover:bg-[#3b5998]/10"><Eye className="w-4 h-4" /></Button></TableCell>
                               </TableRow>

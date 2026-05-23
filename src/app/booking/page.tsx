@@ -21,18 +21,16 @@ import {
   Eye, 
   Inbox, 
   Users, 
-  User,
   Plus,
   LogOut,
   Map,
   Package,
-  CreditCard,
-  Truck,
   Printer,
   Save,
   Activity,
-  Phone,
-  CreditCard as IdCard
+  Send,
+  ArrowDownLeft,
+  FileText
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -85,7 +83,7 @@ export default function BookingPage() {
       userName: user.email || user.uid,
       action: detailText ? "ACTION" : "NAVIGATED",
       details: detailText || `Clicked: ${actionName}`,
-      device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
+      device: `${navigator.platform}`,
       timestamp: serverTimestamp(),
     });
   };
@@ -151,7 +149,7 @@ export default function BookingPage() {
           </SidebarHeader>
           <SidebarContent className="px-2">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Main</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Main</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -168,11 +166,44 @@ export default function BookingPage() {
                       <span>New Booking</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Eye className="w-5 h-5" />
+                      <span>View All Booking</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
+            
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase">Management</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Assignment</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Inbox className="w-5 h-5" />
+                      <span>Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <ArrowDownLeft className="w-5 h-5" />
+                      <span>De-Manifest</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <Send className="w-5 h-5" />
+                      <span>Dispatch</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Management</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -189,6 +220,28 @@ export default function BookingPage() {
                         <Map className="w-5 h-5" />
                         <span>City Management</span>
                       </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton asChild className="text-white hover:bg-white/10">
+                      <Link href="/activity" onClick={() => logAction("Activity")}>
+                        <Activity className="w-5 h-5" />
+                        <span>User Activity</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Reports</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="text-white hover:bg-white/10">
+                      <FileText className="w-5 h-5" />
+                      <span>Report</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
@@ -211,7 +264,7 @@ export default function BookingPage() {
           <main className="p-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
             <div className="xl:col-span-3 space-y-4">
               <Card className="border-none shadow-sm">
-                <CardHeader className="bg-[#3b5998] text-white py-2 px-4"><div className="flex items-center gap-2 text-sm font-bold"><User className="w-4 h-4" />Customer</div></CardHeader>
+                <CardHeader className="bg-[#3b5998] text-white py-2 px-4"><div className="flex items-center gap-2 text-sm font-bold">Customer</div></CardHeader>
                 <CardContent className="p-4 space-y-4">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase text-muted-foreground">Type</Label>
