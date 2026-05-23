@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -210,14 +211,6 @@ export default function DashboardPage() {
                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                 LIVE SYSTEM
               </div>
-              <Select defaultValue="khi-cantt">
-                <SelectTrigger className="w-32 h-8 text-[10px] font-bold uppercase bg-gray-50 border-none">
-                  <SelectValue placeholder="KHI-CANTT" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="khi-cantt">KHI-CANTT</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
           </header>
           

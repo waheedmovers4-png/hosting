@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -12,7 +13,7 @@ import {
   MessageSquare
 } from "lucide-react";
 import { useFirestore, useCollection } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { collection, query, limit } from "firebase/firestore";
 
 interface StatusCardProps {
   count: string | number;
@@ -41,16 +42,14 @@ function StatusCard({ count, label, colorClass, icon, isLarge = false }: StatusC
 export function DashboardContent() {
   const db = useFirestore();
   
-  // Stabilize queries with useMemo to prevent infinite loops
-  const bookingsRef = React.useMemo(() => collection(db, "bookings"), [db]);
-  const citiesRef = React.useMemo(() => collection(db, "cities"), [db]);
-  const staffRef = React.useMemo(() => collection(db, "systemUsers"), [db]);
-  const deliveredRef = React.useMemo(() => query(collection(db, "bookings"), where("status", "==", "Delivered")), [db]);
+  // Use simple queries without orderBy to ensure data shows up even if fields are missing
+  const bookingsRef = React.useMemo(() => query(collection(db, "bookings"), limit(100)), [db]);
+  const citiesRef = React.useMemo(() => query(collection(db, "cities"), limit(100)), [db]);
+  const staffRef = React.useMemo(() => query(collection(db, "systemUsers"), limit(100)), [db]);
 
   const { data: bookings } = useCollection(bookingsRef);
   const { data: cities } = useCollection(citiesRef);
   const { data: staff } = useCollection(staffRef);
-  const { data: delivered } = useCollection(deliveredRef);
 
   const statuses = [
     { count: bookings?.filter(b => b.status === "NEW BOOKED").length || 0, label: "New Booked", color: "bg-blue-100 text-blue-500", icon: <RefreshCw className="w-4 h-4" /> },
@@ -61,17 +60,12 @@ export function DashboardContent() {
     { count: 0, label: "In Transit", color: "bg-teal-100 text-teal-500", icon: <RefreshCw className="w-4 h-4" /> },
     { count: 0, label: "Arrived at Dest", color: "bg-teal-100 text-teal-500", icon: <RefreshCw className="w-4 h-4" /> },
     { count: 0, label: "Out for Delivery", color: "bg-purple-100 text-purple-500", icon: <RefreshCw className="w-4 h-4" /> },
-    { count: delivered?.length || 0, label: "Delivered", color: "bg-green-100 text-green-500", icon: <RefreshCw className="w-4 h-4" /> },
+    { count: bookings?.filter(b => b.status === "Delivered").length || 0, label: "Delivered", color: "bg-green-100 text-green-500", icon: <RefreshCw className="w-4 h-4" /> },
     
     { count: 0, label: "Refused By Consignee", color: "bg-red-100 text-red-500", icon: <RefreshCw className="w-4 h-4" /> },
     { count: 0, label: "Not Responding", color: "bg-rose-100 text-rose-800", icon: <RefreshCw className="w-4 h-4" /> },
     { count: 0, label: "Shipper Advice", color: "bg-amber-100 text-amber-700", icon: <RefreshCw className="w-4 h-4" /> },
     { count: 0, label: "Re-attempt", color: "bg-amber-100 text-amber-700", icon: <RefreshCw className="w-4 h-4" /> },
-    
-    { count: 0, label: "Return Received", color: "bg-purple-100 text-purple-700", icon: <RefreshCw className="w-4 h-4" /> },
-    { count: 0, label: "Returned to origin", color: "bg-purple-100 text-purple-700", icon: <RefreshCw className="w-4 h-4" /> },
-    { count: 0, label: "Delivery Unsuccessful", color: "bg-purple-100 text-purple-700", icon: <RefreshCw className="w-4 h-4" /> },
-    { count: 0, label: "Return to office", color: "bg-purple-100 text-purple-700", icon: <RefreshCw className="w-4 h-4" /> },
   ];
 
   const summaryStats = [

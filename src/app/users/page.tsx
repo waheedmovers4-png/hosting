@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from "react";
@@ -44,7 +45,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth, useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, addDoc, serverTimestamp, query, orderBy, deleteDoc, doc, updateDoc, limit } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, query, deleteDoc, doc, updateDoc, limit } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
@@ -68,11 +69,11 @@ export default function UserManagementPage() {
   const [selectedUser, setSelectedUser] = React.useState<any>(null);
   const [showPassword, setShowPassword] = React.useState<Record<string, boolean>>({});
 
-  // Memoize queries to prevent infinite loops and fix reference error
-  const systemUsersQuery = React.useMemo(() => query(collection(db, "systemUsers"), limit(100)), [db]);
+  // Use simple queries without orderBy to ensure data shows up regardless of missing fields
+  const usersQuery = React.useMemo(() => query(collection(db, "systemUsers"), limit(100)), [db]);
   const citiesQuery = React.useMemo(() => query(collection(db, "cities"), limit(100)), [db]);
 
-  const { data: systemUsers, loading: loadingUsers } = useCollection(systemUsersQuery);
+  const { data: systemUsers, loading: loadingUsers } = useCollection(usersQuery);
   const { data: cities } = useCollection(citiesQuery);
 
   React.useEffect(() => {
