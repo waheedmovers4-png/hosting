@@ -68,9 +68,9 @@ export default function UserManagementPage() {
   const [selectedUser, setSelectedUser] = React.useState<any>(null);
   const [showPassword, setShowPassword] = React.useState(false);
 
-  // Queries
+  // Queries - Removing orderBy briefly to ensure data shows up even if createdAt is missing
   const usersQuery = React.useMemo(() => {
-    return query(collection(db, "systemUsers"), orderBy("createdAt", "desc"));
+    return collection(db, "systemUsers");
   }, [db]);
 
   const citiesQuery = React.useMemo(() => {
@@ -96,7 +96,7 @@ export default function UserManagementPage() {
       action: detailText ? "ACTION" : "NAVIGATED",
       details: detailText || `Clicked: ${actionName}`,
       device: `${navigator.platform} (${/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop'})`,
-      ip: "Detecting...",
+      ip: "Real-time",
       timestamp: serverTimestamp(),
     };
     addDoc(activityRef, activityData).catch(async () => {
@@ -229,7 +229,7 @@ export default function UserManagementPage() {
           
           <SidebarContent className="px-2">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1">Main</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#a3d133] font-bold text-sm mb-1 uppercase tracking-wider">Main</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -246,12 +246,6 @@ export default function UserManagementPage() {
                         <Plus className="w-5 h-5" />
                         <span>New Booking</span>
                       </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => logAction("View All Booking")} className="text-white hover:bg-white/10">
-                      <Eye className="w-5 h-5" />
-                      <span>View All Booking</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
@@ -568,7 +562,7 @@ export default function UserManagementPage() {
                                   {u.branch}
                                 </TableCell>
                                 <TableCell className="py-3 text-[10px] text-muted-foreground">
-                                  {u.createdAt?.toDate().toLocaleDateString()}
+                                  {u.createdAt?.toDate ? u.createdAt.toDate().toLocaleDateString() : 'Real-time'}
                                 </TableCell>
                                 <TableCell className="py-3 text-right">
                                   <Button 
